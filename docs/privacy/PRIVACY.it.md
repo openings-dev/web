@@ -1,6 +1,6 @@
 # Informativa sulla privacy
 
-_Data di entrata in vigore: 23 novembre 2026_
+_Data di entrata in vigore: 9 dicembre 2026_
 
 Openings rende più facile trovare offerte di lavoro tecnologiche pubbliche. Questa informativa si applica al sito e all'app mobile di Openings e spiega quali informazioni mostrano, cosa salvano sul dispositivo e quando si connettono a servizi esterni.
 
@@ -20,9 +20,11 @@ Nell’app mobile, gli identificativi degli autori bloccati vengono salvati solo
 
 Quando configurato, Sentry riceve errori tecnici sanitizzati per aiutare a diagnosticare i problemi. Le app Android e iOS usano anche Firebase Crashlytics per segnalazioni automatiche di arresti anomali nativi. Openings disattiva la raccolta predefinita di dati personali e la registrazione delle sessioni e non invia intenzionalmente ricerche, contenuti delle offerte, corpi delle richieste, cookie, identità utente o parametri URL. I servizi diagnostici possono ricevere dati tecnici su app, dispositivo, sistema operativo, versione e arresto necessari a identificare un problema.
 
+Su iOS, dalla versione 0.1.1 build 3, la raccolta tramite Mixpanel e Firebase Analytics è disattivata. Non sono presenti richieste di consenso o interruttori per le analisi e una scelta precedente non può attivarle. Notifiche, Remote Config e diagnostica degli arresti anomali restano separati. Le opzioni Mixpanel descritte di seguito si applicano al sito e all’app Android.
+
 Le analisi di prodotto di Mixpanel restano disattivate finché non le autorizzi esplicitamente. Se autorizzato, riceve un elenco ristretto di eventi anonimi, come la dimensione di un filtro, una fascia di risultati, l’ID dell’offerta o l’apertura della fonte originale. Non riceve testo di ricerca, contenuti delle offerte, email, URL completi, posizione derivata dall’IP, visualizzazioni automatiche, autocapture o registrazioni di sessione.
 
-Questa pagina controlla le analisi del sito in questo browser. Nell’app mobile, usa “Analisi facoltative” nel menu di navigazione per consentire o disattivare le analisi. Queste scelte sono indipendenti. La disattivazione interrompe l’invio degli eventi di prodotto e reimposta l’identità locale delle analisi senza rimuovere le offerte salvate o altre preferenze. Non elimina gli eventi già ricevuti dal servizio di analisi.
+Questa pagina controlla le analisi del sito in questo browser. Nell’app Android, usa “Analisi facoltative” nel menu di navigazione per consentire o disattivare le analisi. Queste scelte sono indipendenti. La disattivazione interrompe l’invio degli eventi di prodotto e reimposta l’identità locale delle analisi senza rimuovere le offerte salvate o altre preferenze. Non elimina gli eventi già ricevuti dal servizio di analisi.
 
 Nell'app mobile, OneSignal viene inizializzato con consenso obbligatorio. Openings abilita l'elaborazione delle notifiche solo dopo che le hai accettate nell'app. La visualizzazione richiede anche l'autorizzazione del sistema operativo; sono controlli distinti. OneSignal può quindi elaborare un identificativo del dispositivo o dell'installazione e le informazioni di consegna o interazione necessarie al funzionamento delle notifiche. Puoi disattivarle nelle impostazioni del dispositivo.
 
