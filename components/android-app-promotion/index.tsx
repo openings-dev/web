@@ -63,6 +63,17 @@ export function AndroidAppPromotion(): React.ReactNode {
           variant="secondary"
           className="!h-auto min-h-11 min-w-0 max-w-full !whitespace-normal py-2 text-left"
         >
+          <a href={EXTERNAL_ROUTES.iosApp} target="_blank" rel="noreferrer">
+            {copy.iosAction}
+            <ExternalLink className="size-4" aria-hidden="true" />
+          </a>
+        </Button>
+        <Button
+          asChild
+          size="sm"
+          variant="secondary"
+          className="!h-auto min-h-11 min-w-0 max-w-full !whitespace-normal py-2 text-left"
+        >
           <a
             href={EXTERNAL_ROUTES.androidApp}
             target="_blank"

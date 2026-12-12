@@ -18,10 +18,11 @@ export const enTranslations: TranslationMessages = {
     couldNotSave: "We couldn’t save that preference. Analytics remain disabled.",
   },
   androidAppPromotion: {
-    title: "Openings on Android",
+    title: "Openings on iOS and Android",
     description: "Search and save tech jobs wherever you are.",
     action: "Download on Google Play",
-    closeLabel: "Dismiss Android app promotion",
+    iosAction: "Download on the App Store",
+    closeLabel: "Dismiss app promotion",
   },
   header: {
     brandName: "openings.dev",

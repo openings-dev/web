@@ -18,7 +18,7 @@ const dismissal = await import(dataModule(source));
 const translationTypes = await readFile("lib/translations/types.ts", "utf8");
 assert.match(
   translationTypes,
-  /androidAppPromotion:\s*\{\s*title:\s*string;\s*description:\s*string;\s*action:\s*string;\s*closeLabel:\s*string;/s,
+  /androidAppPromotion:\s*\{\s*title:\s*string;\s*description:\s*string;\s*action:\s*string;\s*iosAction:\s*string;\s*closeLabel:\s*string;/s,
 );
 
 for (const [locale, exportName] of [
@@ -33,7 +33,7 @@ for (const [locale, exportName] of [
   const dictionary = (await import(dataModule(localeSource)))[exportName];
   assert.ok(dictionary?.androidAppPromotion, `${locale} promotion copy is missing`);
 
-  for (const key of ["title", "description", "action", "closeLabel"]) {
+  for (const key of ["title", "description", "action", "iosAction", "closeLabel"]) {
     assert.match(
       localeSource,
       new RegExp(`${key}: \\"[^\\"]+\\"`),
@@ -93,6 +93,8 @@ const [
 
 assert.match(layoutSource, /<AndroidAppPromotion\s*\/>/u);
 assert.match(componentSource, /EXTERNAL_ROUTES\.androidApp/u);
+assert.match(componentSource, /EXTERNAL_ROUTES\.iosApp/u);
+assert.match(componentSource, /copy\.iosAction/u);
 assert.match(componentSource, /consent\s*===\s*["']undecided["']/u);
 assert.match(componentSource, /target=["']_blank["']/u);
 assert.match(componentSource, /rel=["']noreferrer["']/u);

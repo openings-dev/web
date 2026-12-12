@@ -18,10 +18,11 @@ export const deTranslations: TranslationMessages = {
     couldNotSave: "Die Einstellung konnte nicht gespeichert werden. Die Analyse bleibt deaktiviert.",
   },
   androidAppPromotion: {
-    title: "Openings für Android",
+    title: "Openings für iOS und Android",
     description: "Tech-Stellen unterwegs suchen und speichern.",
     action: "Bei Google Play herunterladen",
-    closeLabel: "Werbung für die Android-App schließen",
+    iosAction: "Im App Store laden",
+    closeLabel: "App-Hinweis schließen",
   },
   header: {
     brandName: "openings.dev",

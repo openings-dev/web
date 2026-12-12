@@ -18,10 +18,11 @@ export const ptTranslations: TranslationMessages = {
     couldNotSave: "Não foi possível salvar a preferência. As métricas continuam desativadas.",
   },
   androidAppPromotion: {
-    title: "Openings no Android",
+    title: "Openings no iOS e Android",
     description: "Busque e salve vagas de tecnologia onde estiver.",
     action: "Baixar na Google Play",
-    closeLabel: "Fechar divulgação do app para Android",
+    iosAction: "Baixar na App Store",
+    closeLabel: "Fechar divulgação do aplicativo",
   },
   header: {
     brandName: "openings.dev",

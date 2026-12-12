@@ -18,10 +18,11 @@ export const esTranslations: TranslationMessages = {
     couldNotSave: "No pudimos guardar la preferencia. La analítica sigue desactivada.",
   },
   androidAppPromotion: {
-    title: "Openings en Android",
+    title: "Openings en iOS y Android",
     description: "Busca y guarda vacantes de tecnología donde estés.",
     action: "Descargar en Google Play",
-    closeLabel: "Cerrar promoción de la app para Android",
+    iosAction: "Descargar en App Store",
+    closeLabel: "Cerrar promoción de la aplicación",
   },
   header: {
     brandName: "openings.dev",

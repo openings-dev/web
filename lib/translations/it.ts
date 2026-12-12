@@ -18,10 +18,11 @@ export const itTranslations: TranslationMessages = {
     couldNotSave: "Non è stato possibile salvare la preferenza. Le analisi restano disattivate.",
   },
   androidAppPromotion: {
-    title: "Openings su Android",
+    title: "Openings su iOS e Android",
     description: "Cerca e salva offerte tech ovunque ti trovi.",
     action: "Scarica da Google Play",
-    closeLabel: "Chiudi la promozione dell’app Android",
+    iosAction: "Scarica su App Store",
+    closeLabel: "Chiudi la promozione dell’app",
   },
   header: {
     brandName: "openings.dev",

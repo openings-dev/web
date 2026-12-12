@@ -24,6 +24,7 @@ export interface TranslationMessages {
     title: string;
     description: string;
     action: string;
+    iosAction: string;
     closeLabel: string;
   };
   header: {
