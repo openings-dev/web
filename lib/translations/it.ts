@@ -509,7 +509,7 @@ export const itTranslations: TranslationMessages = {
       description:
         "Metti una stella a Openings su GitHub, segui il lavoro pubblico o porta la ricerca con te sul telefono.",
       githubAction: "Metti una stella su GitHub",
-      iosAction: "iOS (prossimamente)",
+      iosAction: "Scarica per iOS",
       androidAction: "Scarica per Android",
     },
     groups: {

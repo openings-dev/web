@@ -511,7 +511,7 @@ export const frTranslations: TranslationMessages = {
       description:
         "Ajoutez une étoile à Openings sur GitHub, suivez le travail public ou emportez la recherche sur mobile.",
       githubAction: "Ajouter une étoile sur GitHub",
-      iosAction: "iOS (bientôt disponible)",
+      iosAction: "Télécharger pour iOS",
       androidAction: "Télécharger pour Android",
     },
     groups: {

@@ -200,6 +200,7 @@ export function Footer({
           {...footerMessages.promotion}
           githubHref={EXTERNAL_ROUTES.githubRepository}
           androidHref={EXTERNAL_ROUTES.androidApp}
+          iosHref={EXTERNAL_ROUTES.iosApp}
         />
 
         <FooterBottom

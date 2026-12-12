@@ -547,7 +547,7 @@ export const enTranslations: TranslationMessages = {
       description:
         "Star Openings on GitHub, follow the public work, or take the search experience with you on mobile.",
       githubAction: "Star on GitHub",
-      iosAction: "iOS (coming soon)",
+      iosAction: "Get it for iOS",
       androidAction: "Get it for Android",
     },
     groups: {

@@ -11,6 +11,7 @@ interface FooterPromotionProps {
   androidAction: string;
   githubHref: string;
   androidHref: string;
+  iosHref: string;
 }
 
 export function FooterPromotion({
@@ -21,8 +22,10 @@ export function FooterPromotion({
   androidAction,
   githubHref,
   androidHref,
+  iosHref,
 }: FooterPromotionProps): React.ReactNode {
   const links = [
+    { href: iosHref, label: iosAction, icon: Download, primary: false },
     {
       href: githubHref,
       label: githubAction,
@@ -73,14 +76,7 @@ export function FooterPromotion({
           </Button>
         ))}
 
-        <Button
-          disabled
-          variant="outline"
-          className="border-night-foreground/25 text-night-foreground"
-        >
-          <Download aria-hidden="true" />
-          <span>{iosAction}</span>
-        </Button>
+
       </div>
     </section>
   );

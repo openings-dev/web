@@ -548,7 +548,7 @@ export const ptTranslations: TranslationMessages = {
       description:
         "Favorite o Openings no GitHub, acompanhe o trabalho público ou leve a busca com você no celular.",
       githubAction: "Dar estrela no GitHub",
-      iosAction: "iOS (em breve)",
+      iosAction: "Baixar para iOS",
       androidAction: "Baixar para Android",
     },
     groups: {

@@ -510,7 +510,7 @@ export const deTranslations: TranslationMessages = {
       description:
         "Gib Openings einen Stern auf GitHub, verfolge die öffentliche Arbeit oder nutze die Suche mobil.",
       githubAction: "Stern auf GitHub geben",
-      iosAction: "iOS (demnächst verfügbar)",
+      iosAction: "Für iOS herunterladen",
       androidAction: "Für Android laden",
     },
     groups: {
