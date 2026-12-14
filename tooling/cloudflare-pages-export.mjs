@@ -109,7 +109,31 @@ function withEntityMetadata(response, path) {
       !response.headers.get("content-type")?.includes("text/html")) return response;
 
   const canonical = "https://openings.dev" + path + "/";
+  // Keep Next.js hydration from restoring the generic shell metadata.
+  const quoted = (value) => JSON.stringify(JSON.stringify(value)).slice(1, -1);
+  let inline = "";
+  const flight = {
+    text(chunk) {
+      inline += chunk.text;
+      if (!chunk.lastInTextNode) {
+        chunk.remove();
+        return;
+      }
+      let content = inline;
+      inline = "";
+      if (content.includes("self.__next_f.push")) {
+        const robots = quoted({ name: "robots", content: "noindex, follow" });
+        content = content.replaceAll(robots, quoted({ name: "robots", content: "index, follow" }));
+        for (const route of ["entity/author/", "entity/community/", "jobs/", ""]) {
+          const link = quoted({ rel: "canonical", href: "https://openings.dev/" + route });
+          content = content.replaceAll(link, quoted({ rel: "canonical", href: canonical }));
+        }
+      }
+      chunk.replace(content, { html: true });
+    },
+  };
   const rewritten = new HTMLRewriter()
+    .on("script:not([src])", flight)
     .on('meta[name="robots"]', { element(el) { el.setAttribute("content", "index, follow"); } })
     .on('link[rel="canonical"]', { element(el) { el.remove(); } })
     .on('head', { element(el) {
