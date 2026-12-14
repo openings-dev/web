@@ -1,4 +1,4 @@
-import { copyFile, cp, mkdir, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { copyFile, cp, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -62,7 +62,16 @@ export async function prepareCloudflarePagesExport({
     );
   }
 
-  await writeFile(resolve(targetRoot, "_worker.js"), `${pagesWorkerSource()}\n`, "utf8");
+  // The generic shells must stay noindex for missing or expired entities.
+  const sitemap = await readFile(resolve(sourceRoot, "sitemap.xml"), "utf8").catch((error) => {
+    if (error.code === "ENOENT") return "";
+    throw error;
+  });
+  const published = Array.from(
+    sitemap.matchAll(/<loc>https:\/\/openings\.dev(\/(?:jobs|authors|communities)\/[^<]+)<\/loc>/gu),
+    ([, path]) => path.replace(/\/$/u, ""),
+  );
+  await writeFile(resolve(targetRoot, "_worker.js"), `${pagesWorkerSource(published)}\n`, "utf8");
 
   const files = await collectFiles(targetRoot);
   if (files.length > maximumFiles) {
@@ -89,23 +98,41 @@ export async function prepareCloudflarePagesExport({
   return { fileCount: files.length, totalBytes };
 }
 
-export function pagesWorkerSource() {
+export function pagesWorkerSource(published = []) {
   return `const PLATFORM_ORIGIN = "https://publishing-platform-production.business-850.workers.dev";
 const ENTITY_ROUTE = /^\\/(?:jobs\\/[^/]+|(?:authors|users)\\/[^/]+|(?:communities|community)\\/[^/]+\\/[^/]+)\\/?$/u;
+
+const published = new Set(${JSON.stringify(published)});
+
+function withEntityMetadata(response, path) {
+  if (!published.has(path) || response.status !== 200 ||
+      !response.headers.get("content-type")?.includes("text/html")) return response;
+
+  const canonical = "https://openings.dev" + path + "/";
+  return new HTMLRewriter()
+    .on('meta[name="robots"]', { element(el) { el.setAttribute("content", "index, follow"); } })
+    .on('link[rel="canonical"]', { element(el) { el.remove(); } })
+    .on('head', { element(el) {
+      el.append('<link rel="canonical" href="' + canonical + '">', { html: true });
+    } })
+    .transform(response);
+}
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const path = url.pathname.endsWith("/") ? url.pathname.slice(0, -1) : url.pathname;
     if (ENTITY_ROUTE.test(url.pathname)) {
       const target = new URL(\`/web/openings\${url.pathname}\`, PLATFORM_ORIGIN);
       try {
         const response = await fetch(new Request(target, request));
-        if (response.ok) return response;
+        if (response.ok) return withEntityMetadata(response, path);
       } catch {
         // The static client shell remains the availability fallback.
       }
     }
-    return env.ASSETS.fetch(request);
+    const response = await env.ASSETS.fetch(request);
+    return ENTITY_ROUTE.test(url.pathname) ? withEntityMetadata(response, path) : response;
   },
 };`;
 }
