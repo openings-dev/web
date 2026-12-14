@@ -109,13 +109,16 @@ function withEntityMetadata(response, path) {
       !response.headers.get("content-type")?.includes("text/html")) return response;
 
   const canonical = "https://openings.dev" + path + "/";
-  return new HTMLRewriter()
+  const rewritten = new HTMLRewriter()
     .on('meta[name="robots"]', { element(el) { el.setAttribute("content", "index, follow"); } })
     .on('link[rel="canonical"]', { element(el) { el.remove(); } })
     .on('head', { element(el) {
       el.append('<link rel="canonical" href="' + canonical + '">', { html: true });
     } })
     .transform(response);
+  const result = new Response(rewritten.body, rewritten);
+  result.headers.delete("X-Robots-Tag");
+  return result;
 }
 
 export default {
