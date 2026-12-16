@@ -9,13 +9,12 @@ const [readme, socialImage] = await Promise.all([
 assert.match(readme, /Find tech jobs shared by GitHub communities\./u);
 assert.match(readme, /Search open jobs/u);
 assert.match(readme, /Add your community/u);
-assert.match(readme, /Star on GitHub/u);
-assert.match(readme, /Current public index/u);
-assert.match(readme, /manifest\.json/u);
-assert.match(readme, /%24\.totals\.openOpportunities/u);
-assert.match(readme, /%24\.totals\.communities/u);
-assert.match(readme, /%24\.totals\.countries/u);
-assert.match(readme, /https:\/\/openings\.dev\/opengraph-image\.png/u);
+assert.match(readme, /href="https:\/\/openings\.dev\/#opportunity-results"/u);
+assert.match(readme, /href="https:\/\/openings\.dev\/communities"/u);
+assert.match(readme, /issues\/new\?template=source_repository\.yml/u);
+assert.match(readme, /href="\.\/MAINTAINERS\.md"/u);
+assert.match(readme, /href="\.\/CONTRIBUTING\.md"/u);
+assert.match(readme, /href="\.\/SUPPORT\.md"/u);
 assert.doesNotMatch(readme, />\s*794\s*</u);
 
 assert.match(socialImage, /loadOpportunityManifest/u);
