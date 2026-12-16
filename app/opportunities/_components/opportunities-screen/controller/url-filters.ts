@@ -23,7 +23,6 @@ export const OPPORTUNITY_QUERY_KEYS = {
   employmentTypes: "employmentTypes",
   languages: "languages",
   freshnessDays: "freshness",
-  salaryOnly: "salary",
   savedOnly: "saved",
   newOnly: "new",
   searchText: "search",
@@ -99,7 +98,6 @@ export function parseFiltersFromSearchParams(searchParams: URLSearchParams) {
     employmentTypes: parseListParam(searchParams.get(OPPORTUNITY_QUERY_KEYS.employmentTypes)),
     languages: parseListParam(searchParams.get(OPPORTUNITY_QUERY_KEYS.languages)),
     freshnessDays: parseFreshness(searchParams.get(OPPORTUNITY_QUERY_KEYS.freshnessDays)),
-    salaryOnly: parseBoolean(searchParams.get(OPPORTUNITY_QUERY_KEYS.salaryOnly)),
     savedOnly: parseBoolean(searchParams.get(OPPORTUNITY_QUERY_KEYS.savedOnly)),
     newOnly: parseBoolean(searchParams.get(OPPORTUNITY_QUERY_KEYS.newOnly)),
     searchText,
@@ -140,7 +138,6 @@ export function buildSearchParamsFromFilters(
   if (state.employmentTypes.length > 0) params.set(OPPORTUNITY_QUERY_KEYS.employmentTypes, state.employmentTypes.join(","));
   if (state.languages.length > 0) params.set(OPPORTUNITY_QUERY_KEYS.languages, state.languages.join(","));
   if (state.freshnessDays !== "all") params.set(OPPORTUNITY_QUERY_KEYS.freshnessDays, state.freshnessDays);
-  if (state.salaryOnly) params.set(OPPORTUNITY_QUERY_KEYS.salaryOnly, "true");
   if (state.savedOnly) params.set(OPPORTUNITY_QUERY_KEYS.savedOnly, "true");
   if (state.newOnly) params.set(OPPORTUNITY_QUERY_KEYS.newOnly, "true");
   if (state.searchText.trim()) params.set(OPPORTUNITY_QUERY_KEYS.searchText, state.searchText.trim());

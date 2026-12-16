@@ -1,6 +1,6 @@
 # Visión general de openings.dev
 
-`openings.dev` ayuda a encontrar vacantes tecnológicas que ya se comparten en comunidades públicas de GitHub. Reúne los anuncios en una interfaz de búsqueda y conserva el enlace a la fuente original de cada vacante.
+Openings indexa vacantes abiertas que las comunidades seleccionadas publican en issues públicas de GitHub. El resumen puede incluir puesto, empresa, ubicación, modalidad y tecnologías. El índice excluye el texto original, la remuneración y los datos personales de contacto.
 
 La disponibilidad y los pasos para presentar una candidatura pueden cambiar. Compruébalos siempre en la publicación original.
 
@@ -10,6 +10,7 @@ La disponibilidad y los pasos para presentar una candidatura pueden cambiar. Com
 - Ordenar los resultados y elegir entre las vistas de lista y cuadrícula.
 - Consultar páginas de comunidades y autores creadas a partir de sus anuncios indexados.
 - Abrir una vacante mediante el parámetro compartible `?job=<id>` en la página de búsqueda.
+- Abre `/jobs/<id>` para ver el resumen y los enlaces a las fuentes. Comprueba la issue original antes de presentar tu candidatura.
 - Volver a la publicación y al repositorio de origen para comprobar los detalles actuales.
 
 ## Cómo funciona
@@ -34,7 +35,7 @@ El front-end usa Next.js App Router y se exporta como sitio estático. No contie
 
 - Front-end: `openings-dev/web`.
 - Pipeline de datos y archivos JSON estáticos: `openings-dev/data-pipeline`.
-- Fuentes: publicaciones públicas compatibles de comunidades de GitHub.
+- Openings indexa issues públicas de GitHub de repositorios aprobados en el catálogo.
 - Datos locales de vacantes en el front-end: ninguno.
 - Ruta local de API para vacantes: ninguna.
 

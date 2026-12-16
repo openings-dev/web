@@ -1,12 +1,12 @@
 # Politique de confidentialité
 
-_Date d’entrée en vigueur : 9 décembre 2026_
+_16 décembre 2026_
 
 Openings facilite la recherche d’offres d’emploi tech publiques. Cette politique s’applique au site et à l’application mobile Openings et explique les informations qu’ils affichent, ce qu’ils enregistrent sur votre appareil et dans quels cas ils se connectent à des services externes.
 
 ## 1. Données publiques affichées par Openings
 
-Openings lit les données publiques publiées par le dépôt `openings-dev/data-pipeline`. Une annonce peut inclure son titre, sa description, son extrait, ses tags, le lieu de travail, des informations de rémunération, des dates, l’URL de la source, le dépôt et l’identité de la communauté.
+Openings traite les tickets publics de GitHub pour identifier le poste, l’entreprise, les technologies, le niveau d’expérience, le lieu, le mode de travail et le type de contrat. L’index public inclut aussi les dates, la communauté et les liens vers la source. Les résumés reposent sur ces données et excluent la description d’origine, la rémunération et les coordonnées personnelles de l’annonce.
 
 Openings affiche également les informations publiques du compte GitHub associé à une annonce, notamment le nom de l’auteur, son identifiant et l’URL de son avatar. Openings déduit le lien vers le profil GitHub à partir de l’identifiant public. Les pages de profil des auteurs sont générées à partir de ces enregistrements publics. Elles ne signifient pas qu’Openings a vérifié la personne, l’organisation ou l’employeur affiché, qu’il les représente ou qu’il y est affilié.
 
@@ -42,13 +42,17 @@ Openings utilise les enregistrements publics ci-dessus pour proposer la recherch
 
 ## 6. Questions, corrections et demandes de retrait
 
-Si des informations publiques sont inexactes ou doivent être retirées de l’index, utilisez le [formulaire de correction ou de retrait de contenu](https://github.com/openings-dev/web/issues/new?template=content_correction.yml) ou écrivez à support@openings.dev. Indiquez l’URL Openings concernée et l’URL de la source d’origine afin que les contributeurs puissent examiner la demande.
+Pour demander une correction ou un retrait, écrivez à support@openings.dev. Indiquez le lien vers l’offre ou la publication et, si possible, vers la source d’origine. Consultez notre [politique de droit d’auteur et de retrait](https://openings.dev/copyright/).
 
-Les informations que vous choisissez d’envoyer par e-mail ou via GitHub sont traitées par ce canal afin que les contributeurs puissent répondre à votre demande. N’incluez pas d’informations personnelles sensibles qui ne sont pas nécessaires à la demande.
+Nous utilisons votre message et votre adresse électronique pour examiner votre demande et vous répondre. Évitez d’envoyer des documents ou des données personnelles inutiles.
 
 ## 7. Évolution et conservation des données
 
-Les informations relatives aux offres et aux auteurs évoluent lorsque leur source publique et les données Openings publiées évoluent. Les préférences de thème et de langue restent dans votre navigateur jusqu’à ce que vous les modifiiez ou effaciez le stockage local.
+Pour retrouver les publications sur les réseaux sociaux et suivre les retraits, nous pouvons conserver les identifiants des offres, des sources et des publications, les liens publics, les dates, l’état du retrait et les empreintes numériques du contenu. Certains de ces enregistrements figurent dans des dépôts publics. Les identifiants des offres retirées aident à prévenir leur réapparition dans l’index.
+
+Lors de la synchronisation, Openings masque les offres dont le ticket n’a pas été mis à jour depuis 90 jours. Un retrait peut mettre du temps à se répercuter sur les réseaux sociaux et les appareils. Des versions antérieures peuvent subsister dans l’historique Git, dans des copies locales et sur des services externes. Openings ne contrôle pas les copies conservées par des tiers.
+
+Les préférences de thème et de langue restent dans votre navigateur jusqu’à ce que vous les modifiiez ou effaciez le stockage local.
 
 ## 8. Sécurité
 

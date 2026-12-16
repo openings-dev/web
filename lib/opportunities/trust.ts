@@ -20,7 +20,6 @@ export interface OpportunityTrustSummary {
 
 const TRUST_FIELDS: Array<keyof OpportunityDataProvenance> = [
   "location",
-  "salary",
   "seniority",
   "workModel",
 ];
@@ -60,7 +59,7 @@ export function buildOpportunityTrustSummary(
   }));
   const stale = item.freshness?.status === "stale";
   const unknownCriticalField = fields.some(({ field, provenance }) =>
-    (field === "location" || field === "salary") && provenance === "unknown");
+    field === "location" && provenance === "unknown");
 
   return {
     lastVerifiedAt: lastVerifiedAt(repositories, status),

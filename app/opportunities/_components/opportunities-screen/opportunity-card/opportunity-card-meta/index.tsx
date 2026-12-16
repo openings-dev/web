@@ -1,7 +1,4 @@
-import {
-  MapPin,
-  Wallet,
-} from "lucide-react";
+import { MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
   classifyOpportunityTags,
@@ -13,13 +10,11 @@ import type { OpportunityItem } from "@/app/opportunities/_components/opportunit
 
 interface OpportunityCardMetaProps {
   item: OpportunityItem;
-  salaryLabel: string;
   locale: string;
 }
 
 export function OpportunityCardMeta({
   item,
-  salaryLabel,
   locale,
 }: OpportunityCardMetaProps): React.ReactNode {
   const { workModel } = classifyOpportunityTags(item.tags);
@@ -27,12 +22,6 @@ export function OpportunityCardMeta({
 
   return (
     <div className={metadataRowStyles}>
-      {salaryLabel ? (
-        <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground">
-          <Wallet className="size-4 text-positive-foreground" aria-hidden="true" />
-          {salaryLabel}
-        </span>
-      ) : null}
       {structuredWorkModel ? (
         <Badge tone="positive" size="compact">
           {canonicalTagLabel(structuredWorkModel, structuredWorkModel, locale)}

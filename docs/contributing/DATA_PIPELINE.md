@@ -13,6 +13,8 @@ From the data repository, use Node.js 20 or newer and run `npm ci` followed by `
 - Check the [source catalog](https://github.com/openings-dev/data-pipeline/blob/main/src/modules/catalog/repositories.json) and [reuse evidence](https://github.com/openings-dev/data-pipeline/blob/main/src/modules/catalog/source-rights.json) before proposing a new board.
 - Verify the source terms, issue format and geographic scope. A public repository alone does not establish permission to republish the content.
 - When combining listings, preserve each issue URL, author credit and [full license notice](https://github.com/openings-dev/data-pipeline/blob/main/snapshots/opportunities/api/source-licenses.json).
-- Keep published [monthly reports](https://github.com/openings-dev/data-pipeline/tree/main/reports/monthly) intact.
+- Publish only open, eligible records from the current index. Omit original text, personal contacts and pay from all public formats.
+- Treat closed and suspended records as control information. Never rebuild a missing listing from an older snapshot.
+- Keep [monthly reports](https://github.com/openings-dev/data-pipeline/tree/main/reports/monthly) aggregated and check that no individual listing can be recovered from the report.
 
-Use [support](../SUPPORT.md) for corrections and removal requests. Keep private information out of issues and pull requests.
+For [corrections or removal](https://openings.dev/copyright/), send the URL or listing ID to [support@openings.dev](mailto:support@openings.dev). Keep personal information and the original description out of public issues.

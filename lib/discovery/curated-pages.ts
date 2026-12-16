@@ -11,7 +11,6 @@ export const CURATED_DISCOVERY_SLUGS = [
   "full-stack",
   "data-ai",
   "devops",
-  "salary",
 ] as const;
 
 export type CuratedDiscoverySlug = typeof CURATED_DISCOVERY_SLUGS[number];
@@ -131,17 +130,6 @@ export const CURATED_DISCOVERY_PRESETS: CuratedDiscoveryPreset[] = [
       de: { title: "DevOps- und SRE-Stellen", description: "Aktuelle Rollen in Infrastruktur, Plattform und Zuverlässigkeit.", explanation: "Die Seite nutzt den strukturierten DevOps/SRE-Bereich statt breiter Textsuche.", cta: "Alle DevOps-Stellen ansehen", empty: "Im aktuellen Datenstand gibt es keine DevOps- oder SRE-Stellen." },
     },
   },
-  {
-    slug: "salary", feedSlug: "salary", query: { salaryOnly: "true" },
-    copy: {
-      en: { title: "Jobs with disclosed salary", description: "Recent technology jobs that publish compensation information.", explanation: "Amounts keep their source currency and period. They are not converted into a misleading normalized ranking.", cta: "Explore all jobs with salary", empty: "No jobs with disclosed salary are available in the current snapshot." },
-      pt: { title: "Vagas com salário divulgado", description: "Vagas recentes de tecnologia que publicam informações de remuneração.", explanation: "Valores mantêm moeda e período da fonte. Não são convertidos em um ranking normalizado enganoso.", cta: "Explorar todas as vagas com salário", empty: "Não há vagas com salário divulgado no snapshot atual." },
-      es: { title: "Vacantes con salario publicado", description: "Puestos tecnológicos recientes que publican remuneración.", explanation: "Los importes conservan moneda y período de origen. No se convierten en una clasificación engañosa.", cta: "Explorar todas las vacantes con salario", empty: "No hay vacantes con salario publicado en la instantánea actual." },
-      it: { title: "Offerte con retribuzione pubblicata", description: "Ruoli tecnologici recenti con informazioni sulla retribuzione.", explanation: "Gli importi mantengono valuta e periodo della fonte. Non vengono convertiti in classifiche fuorvianti.", cta: "Esplora tutte le offerte con retribuzione", empty: "Nessuna offerta con retribuzione nello snapshot attuale." },
-      fr: { title: "Offres avec salaire publié", description: "Postes technologiques récents publiant une rémunération.", explanation: "Les montants conservent la devise et la période d’origine. Ils ne sont pas convertis en classement trompeur.", cta: "Explorer toutes les offres avec salaire", empty: "Aucune offre avec salaire publié dans l’instantané actuel." },
-      de: { title: "Stellen mit Gehaltsangabe", description: "Aktuelle Tech-Stellen mit veröffentlichten Vergütungsangaben.", explanation: "Beträge behalten Währung und Zeitraum der Quelle. Sie werden nicht in eine irreführende Rangliste umgerechnet.", cta: "Alle Stellen mit Gehalt ansehen", empty: "Im aktuellen Datenstand gibt es keine Stellen mit Gehaltsangabe." },
-    },
-  },
 ];
 
 export function matchesCuratedPreset(
@@ -160,7 +148,7 @@ export function matchesCuratedPreset(
   if (slug === "full-stack") return item.taxonomy?.areas.includes("fullstack") ?? false;
   if (slug === "data-ai") return item.taxonomy?.areas.includes("data-ai") ?? false;
   if (slug === "devops") return item.taxonomy?.areas.includes("devops-sre") ?? false;
-  return Boolean(item.salary);
+  return false;
 }
 
 export function curatedPresetBySlug(slug: string) {

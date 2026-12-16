@@ -44,7 +44,6 @@ const DEFAULT_FILTERS: OpportunityFiltersState = Object.freeze({
   employmentTypes: [],
   languages: [],
   freshnessDays: "all",
-  salaryOnly: false,
   savedOnly: false,
   newOnly: false,
   searchText: "",

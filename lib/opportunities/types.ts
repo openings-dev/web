@@ -1,12 +1,10 @@
 import type {
   OpportunityIssueState,
-  OpportunitySalaryPeriod,
   OpportunitySourceType,
 } from "./enums";
 
 export {
   OpportunityIssueState,
-  OpportunitySalaryPeriod,
   OpportunitySortOrder,
   OpportunitySourceType,
   TechnologyMatchMode,
@@ -26,13 +24,6 @@ export interface OpportunityCommunity {
   avatarUrl: string;
   repository: string;
   url: string;
-}
-
-export interface OpportunitySalary {
-  currency: string;
-  min?: number;
-  max?: number;
-  period: OpportunitySalaryPeriod;
 }
 
 export interface OpportunityLocation {
@@ -66,7 +57,6 @@ export type OpportunityFieldProvenance = "declared" | "inferred" | "unknown";
 
 export interface OpportunityDataProvenance {
   location: OpportunityFieldProvenance;
-  salary: OpportunityFieldProvenance;
   seniority: OpportunityFieldProvenance;
   workModel: OpportunityFieldProvenance;
 }
@@ -82,7 +72,17 @@ export interface OpportunitySource {
   community: OpportunityCommunity;
 }
 
+export interface OpportunityLicense {
+  repository: string;
+  spdx: string;
+  licenseUrl: string;
+  notice: string;
+}
+
 export interface OpportunityItem {
+  contentLicenses?: OpportunityLicense[];
+  factualVersion?: number;
+  publicationHold?: boolean;
   id: string;
   sourceId?: string;
   title: string;
@@ -105,7 +105,6 @@ export interface OpportunityItem {
   author: OpportunityPerson;
   community: OpportunityCommunity;
   companyName?: string;
-  salary?: OpportunitySalary;
   createdAt: string;
   updatedAt: string;
   url: string;
@@ -128,7 +127,6 @@ export interface OpportunityFilterFacets {
   employmentTypes: Record<string, number>;
   languages: Record<string, number>;
   freshness: Record<string, number>;
-  salaryDisclosed: Record<string, number>;
 }
 
 export interface UserProfileSummary {

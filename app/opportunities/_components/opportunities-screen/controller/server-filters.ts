@@ -30,7 +30,6 @@ export function buildServerFilters(
     | "employmentTypes"
     | "languages"
     | "freshnessDays"
-    | "salaryOnly"
   >,
   forcedRepository: string | null,
   forcedAuthor: string | null,
@@ -67,7 +66,6 @@ export function buildServerFilters(
     employmentTypes: uniqueValues(filters.employmentTypes),
     languages: uniqueValues(filters.languages),
     freshnessDays: filters.freshnessDays,
-    salaryOnly: filters.salaryOnly,
     includedIds: local.includedIds ?? [],
     includedIdsActive: local.includedIdsActive ?? false,
     excludedIds: local.excludedIds ?? [],

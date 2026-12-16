@@ -15,10 +15,6 @@ import { listStaticOpportunityRouteIds } from "@/lib/opportunities/static-api";
 import { getCommunityStatus } from "@/lib/opportunities/status";
 import { buildOpportunityTrustSummary } from "@/lib/opportunities/trust";
 import { selectStaticEntityParams } from "@/lib/runtime/cloudflare-build";
-import {
-  buildJobPostingJsonLd,
-  serializeJobPostingJsonLd,
-} from "@/lib/metadata/job-posting";
 
 interface JobPageProps {
   params: Promise<{ id: string }>;
@@ -54,25 +50,16 @@ export default async function JobPage({
     getCommunityStatus().catch(() => null),
     fetchSimilarOpportunities(item).catch(() => []),
   ]);
-  const jobPosting = buildJobPostingJsonLd(item);
 
   return (
-    <>
-      {jobPosting ? (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: serializeJobPostingJsonLd(jobPosting) }}
-        />
-      ) : null}
-      <OpportunityDetails
-        item={item}
-        mode={OpportunityDetailsMode.Page}
-        shareUrl={resolvePublicSiteUrl(buildOpportunityPath(item.id))}
-        communityHref={buildCommunityPath(item.repository)}
-        authorHref={buildUserPath(item.author.handle)}
-        trustSummary={buildOpportunityTrustSummary(item, status)}
-        similarItems={similarItems}
-      />
-    </>
+    <OpportunityDetails
+      item={item}
+      mode={OpportunityDetailsMode.Page}
+      shareUrl={resolvePublicSiteUrl(buildOpportunityPath(item.id))}
+      communityHref={buildCommunityPath(item.repository)}
+      authorHref={buildUserPath(item.author.handle)}
+      trustSummary={buildOpportunityTrustSummary(item, status)}
+      similarItems={similarItems}
+    />
   );
 }

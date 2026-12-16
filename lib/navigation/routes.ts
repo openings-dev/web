@@ -10,6 +10,7 @@ export const PUBLIC_ROUTES = {
   contributing: "/docs/contributing",
   privacy: "/privacy",
   terms: "/terms",
+  copyright: "/copyright",
   status: "/status",
   updates: "/updates",
   reports: "/reports",

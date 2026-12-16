@@ -39,6 +39,4 @@ Cette page permet de rechercher, filtrer et partager les annonces. Pour vérifie
 
 ## Correction ou retrait
 
-Pour demander une correction ou le retrait d’une page, utilisez le formulaire public en indiquant l’URL concernée et la modification souhaitée. Si la demande ne doit pas être publique, écrivez à `support@openings.dev` :
-
-- [Formulaire de correction ou de retrait](https://github.com/openings-dev/web/issues/new?template=content_correction.yml)
+Pour demander une [correction ou un retrait](https://openings.dev/copyright/), envoyez l’URL ou l’identifiant de l’offre à [support@openings.dev](mailto:support@openings.dev). Évitez de publier des données personnelles ou la description d’origine dans une issue publique.

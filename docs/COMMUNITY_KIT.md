@@ -45,4 +45,4 @@ If your public GitHub repository regularly receives job listings, submit a [sour
 
 ## Corrections and removal
 
-Openings indexes public information and does not replace the original source. Use the [content correction form](https://github.com/openings-dev/web/issues/new?template=content_correction.yml) when a page needs to be corrected or removed. Do not include private information in a public issue.
+For a correction or removal, [contact Openings privately](https://openings.dev/copyright/).

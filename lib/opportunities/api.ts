@@ -50,7 +50,6 @@ const EMPTY_FACETS: OpportunityFilterFacets = {
   employmentTypes: {},
   languages: {},
   freshness: {},
-  salaryDisclosed: {},
 };
 
 async function orderedIdsForFilters(params: {
@@ -73,7 +72,6 @@ async function orderedIdsForFilters(params: {
     "employmentTypes",
     "languages",
     "freshness",
-    "salaryDisclosed",
   ] as const)
     .filter((key) => key !== params.ignore)
     .map((key) =>
@@ -119,7 +117,6 @@ async function buildFacets(params: {
     employmentTypes: countOpportunityDimension(base, params.facetIndex.dimensions.employmentTypes),
     languages: countOpportunityDimension(base, params.facetIndex.dimensions.languages),
     freshness: countOpportunityDimension(base, params.facetIndex.dimensions.freshness),
-    salaryDisclosed: countOpportunityDimension(base, params.facetIndex.dimensions.salaryDisclosed),
   };
 }
 
@@ -200,10 +197,7 @@ export async function fetchOpportunitiesPage(
       searchRanking,
     });
     let orderedIds: string[];
-    if (
-      effectiveFilters.sortOrder === OpportunitySortOrder.Updated ||
-      effectiveFilters.sortOrder === OpportunitySortOrder.Salary
-    ) {
+    if (effectiveFilters.sortOrder === OpportunitySortOrder.Updated) {
       const sortableItems = await loadOpportunityItems(matchingIds, manifest);
       orderedIds = [...sortableItems]
         .sort((left, right) => compareOpportunities(left, right, effectiveFilters.sortOrder))

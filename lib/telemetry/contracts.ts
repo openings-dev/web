@@ -7,7 +7,6 @@ export type TelemetryFilterDimension =
   | "technology"
   | "employment-type"
   | "freshness"
-  | "salary"
   | "community";
 
 export interface TelemetryEventMap {

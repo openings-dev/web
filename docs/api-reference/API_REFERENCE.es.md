@@ -20,6 +20,10 @@ api/page-lookup.json
 api/pages/page-0001.json
 api/jobs/<bucket>.json
 api/job-ids.json
+api/aliases.json
+api/visibility.json
+api/source-licenses.json
+api/status.json
 api/facet-index.json
 api/search-index.json
 index.json
@@ -99,7 +103,9 @@ if (!detailsResponse.ok) {
 }
 
 const details = await detailsResponse.json();
-const opportunity = details.items[id];
+const item = details.items[id];
+const opportunity = item?.issueState === "open" &&
+  item.factualVersion === 1 && !item.publicationHold ? item : null;
 ```
 
 ## Catálogo de repositorios
@@ -112,6 +118,10 @@ https://raw.githubusercontent.com/openings-dev/data-pipeline/main/src/modules/ca
 
 ## Notas sobre el contrato
 
+`api/job-ids.json` enumera las vacantes activas. `api/aliases.json` asigna los ID duplicados a su ID principal. Los archivos por repositorio pueden contener registros mínimos de control para issues cerradas o suspendidas. Omite los registros con `publicationHold: true` o con `issueState` distinto de `open`.
+
+Usa registros con `factualVersion: 1` del índice actual. Muestra `description` y `excerpt` como texto plano y enlaza la fuente. Evita recuperar el texto original, la remuneración, datos personales o vacantes retiradas de versiones anteriores.
+
 - Los archivos se generan a partir de fuentes públicas de comunidades de GitHub.
 - El front-end no usa datos JSON locales ni contenido de ejemplo como sustituto si falla una solicitud.
 - Los archivos son recursos estáticos y pueden almacenarse en caché. Usa `dataHash` para identificar un cambio de contenido.
@@ -120,6 +130,6 @@ https://raw.githubusercontent.com/openings-dev/data-pipeline/main/src/modules/ca
 
 ## Soporte
 
-Para plantear una duda sobre los archivos o proponer un cambio de contrato, abre una incidencia en:
+Si tienes dudas sobre el contrato de datos, escribe a [support@openings.dev](mailto:support@openings.dev).
 
-- [Formularios de incidencias de openings.dev](https://github.com/openings-dev/web/issues/new/choose)
+Para solicitar una [corrección o retirada](https://openings.dev/copyright/), envía la URL o el ID de la vacante a [support@openings.dev](mailto:support@openings.dev). Evita publicar datos personales o la descripción original en issues públicas.

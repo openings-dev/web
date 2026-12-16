@@ -87,11 +87,43 @@ try {
   const assets = { fetch: async () => new Response("static-shell") };
   try {
     globalThis.fetch = async () => new Response("platform-entity");
-    assert.equal(await (await generatedWorker.fetch(new Request("https://preview.test/jobs/job-123"), { ASSETS: assets })).text(), "platform-entity");
+    assert.equal(await (await generatedWorker.fetch(new Request("https://preview.test/authors/alice"), { ASSETS: assets })).text(), "platform-entity");
     globalThis.fetch = async () => new Response("unavailable", { status: 503 });
-    assert.equal(await (await generatedWorker.fetch(new Request("https://preview.test/jobs/job-123"), { ASSETS: assets })).text(), "static-shell");
+    assert.equal(await (await generatedWorker.fetch(new Request("https://preview.test/authors/alice"), { ASSETS: assets })).text(), "static-shell");
     globalThis.fetch = async () => { throw new Error("network unavailable"); };
     assert.equal(await (await generatedWorker.fetch(new Request("https://preview.test/communities/acme/jobs"), { ASSETS: assets })).text(), "static-shell");
+    const base = "https://preview.test/jobs/";
+    const id = "gh_" + "a".repeat(24), gone = "gh_" + "b".repeat(24), alias = "gh_" + "c".repeat(24);
+    const lookup = suffix => generatedWorker.fetch(new Request(base + suffix), { ASSETS: assets });
+    assert.equal((await lookup(id)).status, 503);
+    const registry = { version: 1, active: { [id]: "2026-01-01T00:00:00Z" }, aliases: { [alias]: id },
+      gone: [(await import("node:crypto")).createHash("sha256").update(gone).digest("hex")] };
+    globalThis.fetch = async url => {
+      assert.match(String(url), /raw\.githubusercontent\.com.*visibility\.json$/u);
+      return Response.json(registry);
+    };
+    assert.equal((await lookup(gone + "/opengraph-image.png")).status, 410);
+    assert.equal((await lookup(gone.replace("gh_", "%67h_"))).headers.get("Cache-Control"), "no-store");
+    assert.equal((await lookup("gh_" + "d".repeat(24))).status, 404);
+    assert.equal((await lookup(alias)).headers.get("Location"), "/jobs/" + id + "/");
+    assert.equal(await (await lookup(id)).text(), "static-shell");
+    assert.equal((await lookup(id + "/stale-image")).status, 404);
+    const map = await generatedWorker.fetch(new Request("https://preview.test/sitemap.xml"), {
+      ASSETS: { fetch: () => new Response("<urlset><url><loc>https://openings.dev/jobs/" + gone +
+        "/</loc></url><url><loc>https://openings.dev/privacy/</loc></url></urlset>") },
+    });
+    for (const route of ["/feed.xml", "/feeds/remote.xml"]) {
+      const entry = (job, stamp) => "<entry><id>https://openings.dev/jobs/" + job + "/</id><updated>" +
+        stamp + "</updated></entry>";
+      const feed = await generatedWorker.fetch(new Request("https://preview.test" + route), {
+        ASSETS: { fetch: () => new Response("<feed>" + entry(gone, registry.active[id]) +
+          entry(id, "old") + entry(id, registry.active[id]) + "</feed>") },
+      });
+      assert.equal(await feed.text(), "<feed>" + entry(id, registry.active[id]) + "</feed>");
+    }
+    const body = await map.text();
+    assert.equal(body.includes(gone), false);
+    assert.ok(body.includes(id) && body.includes("privacy"));
   } finally {
     globalThis.fetch = originalFetch;
   }

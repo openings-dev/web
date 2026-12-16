@@ -6,6 +6,7 @@
 
 - [How Openings works](./overview/OVERVIEW.en.md)
 - [How listings are selected](./methodology/METHODOLOGY.en.md)
+- [Copyright and removals](./copyright/COPYRIGHT.en.md)
 - [Guide for community maintainers](./maintainers/MAINTAINERS.en.md)
 - [Community badges and links](./COMMUNITY_KIT.md)
 

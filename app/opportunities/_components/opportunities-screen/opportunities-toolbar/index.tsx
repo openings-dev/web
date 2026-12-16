@@ -127,7 +127,6 @@ export function OpportunitiesToolbar({
                 <SelectItem value={OpportunitySortOrder.Recent}>{toolbarMessages.sortRecent}</SelectItem>
                 <SelectItem value={OpportunitySortOrder.Oldest}>{toolbarMessages.sortOldest}</SelectItem>
                 <SelectItem value={OpportunitySortOrder.Updated}>{toolbarMessages.sortUpdated}</SelectItem>
-                <SelectItem value={OpportunitySortOrder.Salary}>{toolbarMessages.sortSalary}</SelectItem>
               </SelectContent>
             </Select>
           </div>

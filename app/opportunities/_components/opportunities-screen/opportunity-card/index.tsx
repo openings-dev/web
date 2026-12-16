@@ -5,7 +5,6 @@ import { Bookmark, Building2, Columns3 } from "lucide-react";
 import { useI18n } from "@/components/providers/i18n-provider/use-i18n";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { formatSalary } from "@/app/opportunities/_components/opportunities-screen/shared/format-salary";
 import { cn } from "@/lib/utils/tailwind";
 import { formatTemplate } from "@/lib/utils/format-template";
 import { opportunityCardStyles } from "@/app/opportunities/_components/opportunities-screen/styles";
@@ -44,14 +43,6 @@ export function OpportunityCard({
     }),
     [locale],
   );
-  const salaryLabel = formatSalary(item.salary, locale, {
-    month: cardMessages.salaryPeriodMonth,
-    year: cardMessages.salaryPeriodYear,
-    hour: cardMessages.salaryPeriodHour,
-    from: cardMessages.salaryFrom,
-    upTo: cardMessages.salaryUpTo,
-    range: cardMessages.salaryRange,
-  });
   const showCommunity = !hideCommunityIdentity;
   const showContext = showCommunity || Boolean(item.companyName);
   const isList = viewMode === OpportunityViewMode.List;
@@ -154,7 +145,7 @@ export function OpportunityCard({
           </div>
 
           <div className={cn("space-y-3", !isList && "mt-auto pt-2")}>
-            <OpportunityCardMeta item={item} salaryLabel={salaryLabel} locale={locale} />
+            <OpportunityCardMeta item={item} locale={locale} />
             <OpportunityCardTags
               tags={item.tags}
               viewMode={viewMode}

@@ -2,7 +2,7 @@
 
 ## Scopo e ambito
 
-openings.dev rende più facili da trovare le offerte tecnologiche pubbliche gestite dalle comunità su GitHub. Indicizza e organizza contenuti pubblici; non è datore di lavoro, recruiter o proprietario delle offerte.
+Openings indicizza le offerte aperte condivise nelle issue pubbliche delle comunità GitHub selezionate. Il riepilogo può includere ruolo, azienda, località, modalità di lavoro e tecnologie. L’indice esclude la descrizione originale, la retribuzione e i recapiti personali.
 
 ## Fonti idonee
 
@@ -10,7 +10,7 @@ La fonte deve essere un repository pubblico le cui issue siano usate intenzional
 
 ## Frequenza di sincronizzazione e stato della issue
 
-La pipeline pianificata tenta la sincronizzazione ogni tre ore. Le issue aperte diventano candidate allo snapshot; quelle chiuse vengono escluse dopo un’esecuzione riuscita. `/status` pubblica ultima sincronizzazione, offerte aperte, ultimo post e riepilogo di 30 giorni senza errori grezzi. Disponibilità e limiti di GitHub possono causare ritardi.
+La procedura consulta le fonti ogni tre ore. Le offerte chiuse, non disponibili o sospese escono dall’indice pubblico dopo la verifica. Le offerte con issue non aggiornate da più di 90 giorni vengono nascoste. Problemi o limiti di GitHub possono ritardare gli aggiornamenti. `/status` mostra l’ultima sincronizzazione riuscita, i totali, l’attività recente e la cronologia degli ultimi 30 giorni.
 
 ## Geografia
 
@@ -18,7 +18,7 @@ Geografia della fonte e del lavoro sono separate. Il paese della comunità non d
 
 ## Tassonomia
 
-Le label GitHub restano tag della fonte, ma non diventano tutte categorie lavorative. Regole curate mappano aree, tecnologie, livello, contratto, modalità e lingue. Le label operative di moderazione o stato sono escluse.
+I tag derivano da un vocabolario controllato per aree, tecnologie, esperienza, contratti, modalità di lavoro e lingue. L’indice esclude le etichette libere e le note di moderazione.
 
 ## Raggruppamento dei duplicati
 
@@ -30,15 +30,15 @@ L’età parte dalla pubblicazione originale al momento dello snapshot. Fino a 3
 
 ## Provenienza dei campi
 
-Località, retribuzione, livello e modalità sono `declared`, `inferred` o `unknown`. `declared` è esplicito nella fonte; `inferred` è derivato da un parser deterministico; `unknown` indica prove insufficienti. Le offerte deduplicate conservano la prova più forte e tutti i link.
+Per località, esperienza e modalità di lavoro, `declared` indica un dato esplicito nella fonte, `inferred` una deduzione e `unknown` informazioni insufficienti.
 
-## Offerte sponsorizzate
+## Link di candidatura
 
-Le offerte sponsorizzate arrivano solo dalla fonte strutturata dedicata e sono chiaramente indicate. Possono precedere i risultati organici, ma non sono mai presentate come organiche o mescolate in silenzio. La sponsorizzazione non garantisce qualità, disponibilità o condotta.
+Openings può verificare la destinazione dei link di candidatura e seguire i link abbreviati prima della pubblicazione. Un risultato incerto può sospendere l’offerta. Un link funzionante non garantisce che l’azienda accetti ancora candidature.
 
 ## Correzioni e supporto
 
-Usa la segnalazione o support@openings.dev per offerte chiuse, duplicate, località errate, contenuti inappropriati, correzioni o rimozioni. La segnalazione crea un messaggio di supporto e non modifica automaticamente la fonte. Verifichiamo l’originale prima di correggere catalogo, parser o fonte.
+Per richiedere una [correzione o rimozione](https://openings.dev/copyright/), invia l’URL o l’ID dell’offerta a [support@openings.dev](mailto:support@openings.dev). Evita di condividere dati personali o la descrizione originale nelle issue pubbliche.
 
 ## Privacy e osservabilità
 
@@ -46,4 +46,4 @@ Sentry riceve errori tecnici sanificati, senza dati personali predefiniti, repla
 
 ## Limiti e autorità
 
-I dati pubblici possono essere incompleti, vecchi, incoerenti o indisponibili. Parsing, traduzione, interpretazione salariale e raggruppamento sono deterministici ma imperfetti. openings.dev non verifica datori, condizioni, idoneità o esiti. La issue GitHub originale è la fonte autorevole per dettagli e istruzioni attuali; controllala prima di agire.
+Verifica i dettagli e le istruzioni per candidarti nella issue originale di GitHub. L’indice può contenere errori o dati non aggiornati. Openings non verifica i datori di lavoro e non garantisce l’esito delle candidature.

@@ -1,12 +1,12 @@
 # Terms of Service
 
-_Effective date: August 17, 2026_
+_December 16, 2026_
 
 These terms describe the current scope and conditions for using openings.dev.
 
 ## 1. Service scope
 
-openings.dev is a search and discovery interface for technology job listings published through supported public GitHub communities. It links each result to its original public source.
+Openings indexes tech jobs posted as issues in public GitHub communities. Each result links to the original post. The website, app and social channels may show summaries generated from facts about the role.
 
 Openings does not accept applications, act as a recruiter or employer, verify employers, or guarantee that a listing is complete, accurate, safe, or still open. Check the original listing before relying on its details or taking a next step.
 
@@ -23,11 +23,13 @@ You agree not to:
 
 Listings, repository details, and GitHub account information originate from public sources. Openings presents that information for discovery and preserves links to the source. Inclusion does not imply verification, endorsement, partnership, or affiliation.
 
-Rights in third-party content remain with their respective rights holders. If you believe indexed information is inaccurate or should be removed, use the [content correction or removal form](https://github.com/openings-dev/web/issues/new?template=content_correction.yml) or email support@openings.dev.
+Rights in third-party content remain with the respective rights holders. For corrections or removals, see our [copyright and removal policy](https://openings.dev/copyright/) or email support@openings.dev.
 
 ## 4. Static data and availability
 
 The site and its public static data can change, be delayed, become incomplete, or be unavailable. Index coverage is limited to supported sources and is not a complete record of all technology jobs. Features, file formats, and indexing coverage can change or be discontinued.
+
+During synchronization, Openings hides listings when the issue closes or goes 90 days without an update. Changes may take time to reach every channel. Some social platforms require manual action.
 
 ## 5. External services and applications
 

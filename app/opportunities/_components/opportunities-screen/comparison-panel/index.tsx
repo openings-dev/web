@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { buildComparisonHref } from "@/lib/opportunities/comparison";
 import type { OpportunityItem } from "@/lib/opportunities/types";
-import { formatSalary } from "@/app/opportunities/_components/opportunities-screen/shared/format-salary";
 import { trackProductEvent } from "@/lib/telemetry";
 
 interface ComparisonPanelProps {
@@ -18,9 +17,8 @@ export function ComparisonPanel({ items, onRemove, onClear }: ComparisonPanelPro
   if (items.length === 0) return null;
   const copy = messages.opportunities.comparison;
   const trackComparisonOpened = () => {
-    const possibleFacts = items.length * 4;
+    const possibleFacts = items.length * 3;
     const facts = items.reduce((count, item) => count + [
-      item.salary,
       item.jobLocation?.displayText,
       item.taxonomy?.technologies.length,
       item.taxonomy?.seniority.length,
@@ -58,14 +56,6 @@ export function ComparisonPanel({ items, onRemove, onClear }: ComparisonPanelPro
               </button>
               <h3 className="pr-10 text-sm font-semibold [overflow-wrap:anywhere]">{item.title}</h3>
               <dl className="mt-2 grid gap-1 text-xs text-muted-foreground">
-                <div><dt className="inline font-medium text-foreground">{copy.salary}: </dt><dd className="inline">{formatSalary(item.salary, locale, {
-                  month: messages.opportunities.card.salaryPeriodMonth,
-                  year: messages.opportunities.card.salaryPeriodYear,
-                  hour: messages.opportunities.card.salaryPeriodHour,
-                  from: messages.opportunities.card.salaryFrom,
-                  upTo: messages.opportunities.card.salaryUpTo,
-                  range: messages.opportunities.card.salaryRange,
-                }) || copy.unknown}</dd></div>
                 <div><dt className="inline font-medium text-foreground">{copy.location}: </dt><dd className="inline">{item.jobLocation?.displayText ?? copy.unknown}</dd></div>
                 <div><dt className="inline font-medium text-foreground">{copy.stack}: </dt><dd className="inline">{item.taxonomy?.technologies.slice(0, 4).join(", ") || copy.unknown}</dd></div>
                 <div><dt className="inline font-medium text-foreground">{copy.level}: </dt><dd className="inline">{item.taxonomy?.seniority.join(", ") || copy.unknown}</dd></div>

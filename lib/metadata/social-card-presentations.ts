@@ -1,9 +1,7 @@
 import type { CommunitySummary } from "@/lib/opportunities/communities";
 import {
-  OpportunitySalaryPeriod,
   OpportunitySourceType,
   type OpportunityItem,
-  type OpportunitySalary,
 } from "@/lib/opportunities/types";
 import type { UserSummary } from "@/lib/opportunities/users";
 import type {
@@ -12,12 +10,6 @@ import type {
 } from "./social-card-types";
 
 const numberFormatter = new Intl.NumberFormat("en-US");
-
-const salaryPeriods: Record<OpportunitySalaryPeriod, string> = {
-  [OpportunitySalaryPeriod.Hour]: "hour",
-  [OpportunitySalaryPeriod.Month]: "month",
-  [OpportunitySalaryPeriod.Year]: "year",
-};
 
 const sourceLabels: Record<OpportunitySourceType, string> = {
   [OpportunitySourceType.CommunityBoard]: "Community board",
@@ -49,50 +41,6 @@ function formatLocation(country: string, region: string): string {
   return values.join(" · ");
 }
 
-function formatMoney(value: number, currency: string): string {
-  try {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency,
-      maximumFractionDigits: 0,
-    }).format(value);
-  } catch {
-    return `${currency} ${numberFormatter.format(value)}`;
-  }
-}
-
-function isSalaryValue(value: number | undefined): value is number {
-  return typeof value === "number" && Number.isFinite(value) && value >= 0;
-}
-
-function formatSalary(salary: OpportunitySalary | undefined): string {
-  if (!salary) return "";
-
-  const minimum = isSalaryValue(salary.min) ? salary.min : null;
-  const maximum = isSalaryValue(salary.max) ? salary.max : null;
-  if (
-    (minimum === null && maximum === null) ||
-    (minimum !== null && maximum !== null && minimum > maximum)
-  ) {
-    return "";
-  }
-
-  const period = salaryPeriods[salary.period];
-  if (minimum !== null && maximum !== null) {
-    const formattedMinimum = formatMoney(minimum, salary.currency);
-    const formattedMaximum = formatMoney(maximum, salary.currency);
-    return minimum === maximum
-      ? `${formattedMinimum}/${period}`
-      : `${formattedMinimum} to ${formattedMaximum}/${period}`;
-  }
-  if (minimum !== null) {
-    return `From ${formatMoney(minimum, salary.currency)}/${period}`;
-  }
-  return maximum !== null
-    ? `Up to ${formatMoney(maximum, salary.currency)}/${period}`
-    : "";
-}
-
 function formatOpenJobs(count: number): string {
   return `${numberFormatter.format(count)} open ${count === 1 ? "job" : "jobs"}`;
 }
@@ -118,8 +66,7 @@ export function createOpportunitySocialCard(
 ): SocialCardPresentation {
   const communityName = item.community.name.trim() || item.repository;
   const facts: SocialCardFact[] = [];
-  appendFact(facts, "Salary", formatSalary(item.salary));
-  appendFact(facts, "Job location", formatLocation(item.country, item.region));
+  appendFact(facts, "Job location", item.jobLocation?.displayText ?? "");
   appendFact(facts, "Original source", sourceLabels[item.sourceType]);
 
   return {

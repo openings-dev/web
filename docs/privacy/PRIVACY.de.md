@@ -1,12 +1,12 @@
 # Datenschutzerklärung
 
-_Datum des Inkrafttretens: 9. Dezember 2026_
+_16. Dezember 2026_
 
 Openings erleichtert das Auffinden öffentlicher Tech-Stellenanzeigen. Diese Erklärung gilt für die Openings-Website und die mobile App und erläutert, welche Informationen sie anzeigen, was sie auf deinem Gerät speichern und wann sie Verbindungen zu externen Diensten herstellen.
 
 ## 1. Von Openings angezeigte öffentliche Daten
 
-Openings liest öffentliche Daten aus dem Repository `openings-dev/data-pipeline`. Eine Stellenanzeige kann Titel, Beschreibung, Auszug, Tags, Arbeitsort, Vergütungsangaben, Daten, Quell-URL, Repository und Community-Identität enthalten.
+Openings verarbeitet öffentliche GitHub-Issues, um Angaben zu Position, Unternehmen, Technologien, Erfahrungsniveau, Arbeitsort, Arbeitsmodell und Vertragsart zu ermitteln. Der öffentliche Index enthält auch Datumsangaben, die Community und Links zur Quelle. Die Zusammenfassungen basieren auf diesen Fakten und lassen die ursprüngliche Beschreibung, Vergütung und persönliche Kontaktdaten aus der Anzeige weg.
 
 Openings zeigt außerdem öffentliche GitHub-Kontoinformationen an, die einer Stellenanzeige zugeordnet sind, darunter Name, Benutzername und Avatar-URL der Autorin oder des Autors. Den Link zum GitHub-Profil leitet Openings aus dem öffentlichen Benutzernamen ab. Autorprofilseiten werden aus diesen öffentlichen Stellenanzeigendaten erstellt. Sie bedeuten nicht, dass Openings die angezeigte Person, Organisation oder den Arbeitgeber überprüft hat, vertritt oder mit ihnen verbunden ist.
 
@@ -42,13 +42,17 @@ Openings verwendet die oben genannten öffentlichen Einträge, um Suche, Filter,
 
 ## 6. Fragen, Korrekturen und Entfernungsanfragen
 
-Wenn öffentliche Informationen unzutreffend sind oder aus dem Index entfernt werden sollen, nutze das [Formular für Inhaltskorrektur oder -entfernung](https://github.com/openings-dev/web/issues/new?template=content_correction.yml) oder schreibe an support@openings.dev. Gib die betroffene Openings-URL und die URL der Originalquelle an, damit Mitwirkende die Anfrage prüfen können.
+Für eine Korrektur oder Entfernung schreibe an support@openings.dev. Gib den Link zur Stelle oder zum Beitrag und möglichst auch zur Originalquelle an. Weitere Informationen findest du in unseren [Hinweisen zu Urheberrecht und Entfernung](https://openings.dev/copyright/).
 
-Informationen, die du per E-Mail oder über GitHub sendest, werden über den jeweiligen Kanal verarbeitet, damit Mitwirkende auf deine Anfrage antworten können. Teile keine sensiblen personenbezogenen Informationen mit, die für die Anfrage nicht erforderlich sind.
+Wir verwenden deine Nachricht und deine E-Mail-Adresse, um deine Anfrage zu prüfen und zu beantworten. Bitte sende nur notwendige Unterlagen und personenbezogene Angaben.
 
 ## 7. Datenänderungen und Aufbewahrung
 
-Informationen zu Stellen und Autorinnen bzw. Autoren ändern sich, wenn sich ihre öffentliche Quelle und die veröffentlichten Openings-Daten ändern. Design- und Spracheinstellungen bleiben in deinem Browser, bis du sie änderst oder den lokalen Speicher löschst.
+Um Beiträge in sozialen Netzwerken zu finden und Entfernungen nachzuverfolgen, können wir Kennungen der Stellen, Quellen und Beiträge, öffentliche Links, Datumsangaben, den Bearbeitungsstand und digitale Prüfsummen der Inhalte speichern. Einige dieser Einträge befinden sich in öffentlichen Repositorys. Die Kennungen entfernter Stellen helfen uns, eine erneute Aufnahme in den Index zu verhindern.
+
+Bei der Synchronisierung blendet Openings Stellen aus, deren Issue seit 90 Tagen nicht mehr aktualisiert wurde. Es kann dauern, bis die Entfernung in sozialen Netzwerken und auf Geräten sichtbar wird. Ältere Versionen können im Git-Verlauf, in lokalen Kopien und bei externen Diensten erhalten bleiben. Openings hat keine Kontrolle über Kopien bei Dritten.
+
+Design- und Spracheinstellungen bleiben in deinem Browser, bis du sie änderst oder den lokalen Speicher löschst.
 
 ## 8. Sicherheit
 

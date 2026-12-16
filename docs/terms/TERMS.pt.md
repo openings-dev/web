@@ -1,12 +1,12 @@
 # Termos de Serviço
 
-_Data de vigência: 17 de agosto de 2026_
+_16 de dezembro de 2026_
 
 Estes termos descrevem o escopo atual e as condições de uso do openings.dev.
 
 ## 1. Escopo do serviço
 
-O openings.dev é uma interface de busca e descoberta de anúncios de vagas de tecnologia publicados em comunidades públicas compatíveis no GitHub. Cada resultado mantém o link para sua fonte pública original.
+O Openings indexa vagas de tecnologia publicadas em issues de comunidades públicas no GitHub. Cada resultado aponta para a publicação original. O site, o aplicativo e os canais sociais podem apresentar resumos gerados a partir de dados objetivos da vaga.
 
 O Openings não recebe candidaturas, não atua como recrutador ou empregador, não verifica empresas e não garante que um anúncio esteja completo, correto, seguro ou ainda aberto. Confira a fonte original antes de confiar nas informações ou tomar qualquer decisão.
 
@@ -23,11 +23,13 @@ Você concorda em não:
 
 Anúncios, dados de repositórios e informações de contas do GitHub vêm de fontes públicas. O Openings apresenta essas informações para facilitar a descoberta e preserva os links para a origem. A inclusão não significa verificação, recomendação, parceria ou vínculo.
 
-Os direitos sobre conteúdo de terceiros continuam com seus respectivos titulares. Se uma informação indexada estiver incorreta ou precisar ser removida, use o [formulário de correção ou remoção](https://github.com/openings-dev/web/issues/new?template=content_correction.yml) ou escreva para support@openings.dev.
+Os direitos sobre o conteúdo de terceiros continuam com seus titulares. Para pedir uma correção ou retirada, consulte a [política de direitos autorais e remoção](https://openings.dev/copyright/) ou escreva para support@openings.dev.
 
 ## 4. Dados estáticos e disponibilidade
 
 O site e seus dados estáticos públicos podem mudar, atrasar, ficar incompletos ou indisponíveis. A cobertura do índice se limita às fontes compatíveis e não representa todas as vagas de tecnologia existentes. Recursos, formatos de arquivo e cobertura de indexação podem mudar ou ser descontinuados.
+
+A sincronização suspende a exibição de vagas quando a issue é encerrada ou fica 90 dias sem atualização. As alterações podem levar algum tempo para aparecer em todos os canais. Algumas redes exigem intervenção manual.
 
 ## 5. Serviços externos e candidaturas
 

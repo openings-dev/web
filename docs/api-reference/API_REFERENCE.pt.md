@@ -22,6 +22,10 @@ api/page-lookup.json
 api/pages/page-0001.json
 api/jobs/<bucket>.json
 api/job-ids.json
+api/aliases.json
+api/visibility.json
+api/source-licenses.json
+api/status.json
 api/facet-index.json
 api/search-index.json
 index.json
@@ -100,7 +104,9 @@ if (!detailsResponse.ok) {
 }
 const details = await detailsResponse.json();
 
-const opportunity = details.items[id];
+const item = details.items[id];
+const opportunity = item?.issueState === "open" &&
+  item.factualVersion === 1 && !item.publicationHold ? item : null;
 ```
 
 ## Catálogo de repositórios
@@ -113,6 +119,10 @@ https://raw.githubusercontent.com/openings-dev/data-pipeline/main/src/modules/ca
 
 ## Observações sobre o contrato de dados
 
+O arquivo `api/job-ids.json` lista as vagas ativas. O `api/aliases.json` associa IDs duplicados ao ID principal. Os arquivos por repositório podem conter registros mínimos de controle de issues encerradas ou suspensas. Ignore registros com `publicationHold: true` ou `issueState` diferente de `open`.
+
+Use os registros com `factualVersion: 1` do índice atual. Trate `description` e `excerpt` como texto simples e mantenha o link para a fonte. Nunca recupere de versões anteriores a descrição original, a remuneração, dados pessoais ou vagas retiradas.
+
 - Os dados são gerados a partir de fontes públicas do GitHub.
 - O front-end não usa dados JSON locais nem mocks.
 - Os arquivos brutos são recursos estáticos que podem ser armazenados em cache.
@@ -123,6 +133,6 @@ https://raw.githubusercontent.com/openings-dev/data-pipeline/main/src/modules/ca
 
 ## Suporte
 
-Abra uma issue para tirar dúvidas sobre os dados estáticos ou propor mudanças no contrato:
+Em caso de dúvidas sobre o contrato de dados, escreva para [support@openings.dev](mailto:support@openings.dev).
 
-- [Formulários de issue no GitHub](https://github.com/openings-dev/web/issues/new/choose)
+Para pedir [correção ou remoção](https://openings.dev/copyright/), envie a URL ou o ID da vaga para [support@openings.dev](mailto:support@openings.dev). Evite incluir dados pessoais ou a descrição original em issues públicas.

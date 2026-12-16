@@ -2,7 +2,7 @@
 
 ## Objetivo e escopo
 
-O openings.dev facilita a descoberta de vagas públicas de tecnologia mantidas por comunidades em repositórios do GitHub. O projeto indexa e organiza publicações públicas; não é empregador, recrutador nem proprietário dessas vagas.
+O Openings indexa vagas abertas publicadas em issues públicas de comunidades selecionadas no GitHub. O resumo pode incluir cargo, empresa, localização, modalidade e tecnologias. O índice exclui a descrição original, a remuneração e os contatos pessoais.
 
 ## Fontes elegíveis
 
@@ -10,7 +10,7 @@ Uma fonte deve ser um repositório público do GitHub cujas issues sejam usadas 
 
 ## Frequência de sincronização e estado da issue
 
-O pipeline programado tenta sincronizar as fontes a cada três horas. Issues abertas viram candidatas ao snapshot público; issues fechadas são excluídas após uma execução bem-sucedida. `/status` publica a última sincronização bem-sucedida, quantidade de vagas abertas, postagem mais recente e um resumo operacional de 30 dias sem erros brutos do provedor. A disponibilidade e os limites do GitHub podem atrasar atualizações.
+O pipeline consulta as fontes a cada três horas. Vagas encerradas, indisponíveis ou suspensas saem do índice público após a verificação. Vagas cuja issue está há mais de 90 dias sem atualização ficam ocultas. Falhas e limites do GitHub podem atrasar as mudanças. A página `/status` mostra a última sincronização bem-sucedida, totais, atividade recente e o histórico de 30 dias.
 
 ## Geografia
 
@@ -18,7 +18,7 @@ A geografia da fonte e a geografia da vaga são separadas. O país da comunidade
 
 ## Taxonomia
 
-As labels do GitHub continuam disponíveis como tags da fonte, mas nem toda label vira categoria de emprego. Regras curadas mapeiam evidências para áreas, tecnologias, senioridade, tipos de contratação, modalidades e idiomas. Labels operacionais de moderação ou estado da publicação ficam fora da taxonomia.
+O índice usa um vocabulário controlado para classificar áreas, tecnologias, senioridade, contratação, modalidades e idiomas. As tags vêm dessas categorias. Rótulos livres e anotações de moderação ficam fora do índice.
 
 ## Agrupamento de duplicatas
 
@@ -30,15 +30,15 @@ A idade é calculada a partir da publicação original na geração do snapshot.
 
 ## Proveniência dos campos
 
-Localização, salário, senioridade e modalidade recebem `declared`, `inferred` ou `unknown`. `declared` indica que a fonte informou explicitamente; `inferred`, que um parser determinístico derivou o dado da publicação; `unknown`, que não houve evidência suficiente. Vagas deduplicadas mantêm a evidência mais forte disponível e todos os links de origem.
+Para localização, senioridade e modalidade, `declared` indica informação explícita na fonte, `inferred` indica uma dedução a partir dos dados disponíveis e `unknown` indica falta de informação suficiente.
 
-## Vagas patrocinadas
+## Links de candidatura
 
-Vagas patrocinadas são aceitas apenas pela fonte estruturada dedicada e aparecem claramente identificadas. Podem ser exibidas antes dos resultados orgânicos, mas nunca como orgânicas nem silenciosamente misturadas. O patrocínio não altera as regras de proveniência nem garante qualidade, disponibilidade ou conduta do empregador.
+O Openings pode verificar o destino de uma candidatura e seguir links encurtados antes da publicação. Se o resultado for inconclusivo, a vaga pode ficar suspensa. Um link que funciona não garante que a empresa ainda aceita candidaturas.
 
 ## Correções e suporte
 
-Use a ação de reporte ou escreva para support@openings.dev para informar vaga encerrada, duplicada, localização incorreta, conteúdo inadequado, correção ou remoção de fonte. O reporte cria uma mensagem de suporte; não altera automaticamente a fonte pública. A correção é conferida na publicação original e aplicada ao catálogo, parser ou fonte quando necessário.
+Para pedir [correção ou remoção](https://openings.dev/copyright/), envie a URL ou o ID da vaga para [support@openings.dev](mailto:support@openings.dev). Evite incluir dados pessoais ou a descrição original em issues públicas.
 
 ## Privacidade e observabilidade
 
@@ -46,4 +46,4 @@ O Sentry recebe falhas técnicas higienizadas, com coleta padrão de dados pesso
 
 ## Limitações e autoridade
 
-Dados públicos podem estar incompletos, desatualizados, inconsistentes ou temporariamente indisponíveis. Parsing, tradução, interpretação salarial e deduplicação são determinísticos, mas imperfeitos. O openings.dev não verifica empregadores, termos, elegibilidade legal nem resultados de candidaturas. A issue original do GitHub é a fonte oficial para detalhes atuais e instruções de candidatura; confira-a antes de agir.
+A issue original do GitHub é a referência para detalhes e instruções de candidatura. O índice pode apresentar erros ou ficar desatualizado. O Openings não verifica empregadores nem garante o resultado das candidaturas.

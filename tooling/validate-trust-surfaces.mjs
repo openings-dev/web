@@ -39,7 +39,7 @@ function facets() {
   return Object.fromEntries([
     "repositories", "regions", "countries", "tags", "authors", "authorLabels",
     "jobCountries", "jobRegions", "workModels", "areas", "technologies",
-    "seniority", "employmentTypes", "languages", "freshness", "salaryDisclosed",
+    "seniority", "employmentTypes", "languages", "freshness",
   ].map((key) => [key, {}]));
 }
 
@@ -178,6 +178,47 @@ for (const locale of ["en", "pt", "es", "it", "fr", "de"]) {
   assert.match(translationSource, /isolated:/u);
 }
 
+const publicSource = await readFile("lib/opportunities/public-opportunity.ts", "utf8");
+const { publicOpportunity } = await import(dataModule(transpile(publicSource)));
+const legacy = {
+  id: "gh_000000000000000000000001",
+  repository: "example/jobs", sourceType: "github-issue", issueState: "open",
+  title: "Legacy public title", description: "Raw Markdown", excerpt: "Raw excerpt",
+  companyName: "Private employer", author: { handle: "contributor", name: "Private name" },
+  salary: { min: 12345 }, raw: "Internal metadata", tags: ["contact@example.test"],
+  url: "https://github.com/example/jobs/issues/7",
+  taxonomy: { technologies: ["python", "contact@example.test"], seniority: ["senior"] },
+  jobLocation: { confidence: "explicit", displayText: "Private address" },
+  contentLicenses: [{
+    repository: "example/jobs", spdx: "MIT", notice: "Permission is hereby granted",
+    licenseUrl: "https://github.com/example/jobs/blob/" + "a".repeat(40) + "/LICENSE",
+    extra: "Private license metadata",
+  }],
+};
+const safe = publicOpportunity(legacy);
+assert.equal(safe.title, "example/jobs#7");
+assert.equal(safe.url, legacy.url);
+assert.equal(safe.author.handle, "contributor");
+assert.equal(safe.contentLicenses[0].spdx, "MIT");
+assert.doesNotMatch(JSON.stringify(safe), /legacy|private|raw|metadata|salary|12345|@/iu);
+const fresh = { ...legacy, factualVersion: 1, title: "Python Developer", companyName: "Acme" };
+const published = publicOpportunity({ ...fresh, jobLocation: { displayText: "Remote" } });
+assert.equal(published.title, fresh.title);
+assert.match(published.excerpt, /Acme · Remote · senior · python/u);
+assert.doesNotMatch(JSON.stringify(published), /legacy|private|raw|metadata|salary|12345|@/iu);
+assert.equal(publicOpportunity({ ...fresh, issueState: "closed" }), null);
+assert.equal(publicOpportunity({ ...fresh, publicationHold: true }), null);
+assert.equal(publicOpportunity({ ...fresh, url: "https://example.org/issues/7" }), null);
+for (const value of ["test@example.org", "R$ 12 mil", "+55 11 98765-4321", "https://example.org/"]) {
+  const listing = publicOpportunity({ ...fresh, companyName: value, title: value });
+  assert.equal(listing.companyName, undefined);
+  assert.equal(listing.title, "example/jobs#7");
+}
+for (const file of ["static-artifacts", "snapshot"]) {
+  const source = await readFile("lib/opportunities/" + file + ".ts", "utf8");
+  assert.ok(source.includes("publicOpportunity(item)") || source.includes("map(publicOpportunity)"));
+}
+
 const trustSource = await readFile("lib/opportunities/trust.ts", "utf8");
 const trust = await import(dataModule(transpile(trustSource)));
 const trustItem = {
@@ -185,7 +226,6 @@ const trustItem = {
   freshness: { status: "stale" },
   dataProvenance: {
     location: "unknown",
-    salary: "unknown",
     seniority: "inferred",
     workModel: "declared",
   },
@@ -206,7 +246,6 @@ assert.deepEqual(trust.buildOpportunityTrustSummary(trustItem, trustStatus), {
   sourceCount: 2,
   fields: [
     { field: "location", provenance: "unknown" },
-    { field: "salary", provenance: "unknown" },
     { field: "seniority", provenance: "inferred" },
     { field: "workModel", provenance: "declared" },
   ],
@@ -226,7 +265,6 @@ assert.deepEqual(
     sourceCount: 1,
     fields: [
       { field: "location", provenance: "unknown" },
-      { field: "salary", provenance: "unknown" },
       { field: "seniority", provenance: "unknown" },
       { field: "workModel", provenance: "unknown" },
     ],
@@ -249,9 +287,11 @@ assert.match(confidenceSource, /source\.url/u);
 assert.match(confidenceSource, /originalAuthority/u);
 assert.match(detailsSource, /buildOpportunityTrustSummary/u);
 assert.match(detailsSource, /<DataConfidence/u);
+assert.match(detailsSource, /copy\.requestRemoval/u);
+assert.doesNotMatch(detailsSource, /salary|OpportunityMarkdown|dangerouslySetInnerHTML/iu);
 assert.ok(
   detailsSource.indexOf("<DataConfidence") >
-    detailsSource.indexOf("<OpportunityMarkdown"),
+    detailsSource.indexOf("item.description"),
   "OpportunityDetails must render data confidence after the job description",
 );
 assert.match(jobPageSource, /getCommunityStatus/u);
@@ -323,7 +363,8 @@ const { readProjectDocumentBundle } = await import(dataModule(
 ));
 
 const documentKeys = Object.values(ProjectDocumentKey);
-assert.equal(documentKeys.length, 7);
+assert.equal(documentKeys.length, 8);
+assert.ok(documentKeys.includes("copyright"));
 const documents = new Map();
 for (const key of documentKeys) {
   const { markdownByLocale, sourceFileByLocale } = await readProjectDocumentBundle(key);

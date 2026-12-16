@@ -1,12 +1,12 @@
 # Términos de servicio
 
-_Fecha de entrada en vigor: 17 de agosto de 2026_
+_16 de diciembre de 2026_
 
 Estos términos describen el alcance y las condiciones actuales para usar openings.dev.
 
 ## 1. Alcance del servicio
 
-openings.dev es una interfaz de búsqueda y descubrimiento de ofertas de empleo tecnológico publicadas a través de comunidades públicas de GitHub compatibles. Cada resultado enlaza con su fuente pública original.
+Openings indexa ofertas de empleo tecnológico publicadas en las comunidades públicas de GitHub como issues. Cada resultado enlaza con la publicación original. El sitio, la aplicación y las redes sociales pueden mostrar resúmenes generados a partir de datos concretos del puesto.
 
 Openings no acepta candidaturas, no actúa como reclutador ni empleador, no verifica empleadores ni garantiza que una oferta sea completa, precisa, segura o siga abierta. Consulta la oferta original antes de basarte en sus datos o dar el siguiente paso.
 
@@ -23,11 +23,13 @@ Aceptas no:
 
 Las ofertas, los detalles de los repositorios y la información de cuentas de GitHub proceden de fuentes públicas. Openings presenta esa información para facilitar su descubrimiento y conserva los enlaces a la fuente. Su inclusión no implica verificación, aval, asociación ni afiliación.
 
-Los derechos sobre el contenido de terceros siguen perteneciendo a sus respectivos titulares. Si crees que la información indexada es inexacta o debe eliminarse, usa el [formulario de corrección o eliminación de contenido](https://github.com/openings-dev/web/issues/new?template=content_correction.yml) o escribe a support@openings.dev.
+Los derechos sobre el contenido de terceros siguen perteneciendo a sus respectivos titulares. Para solicitar una corrección o retirada, consulta la [política de derechos de autor y retirada de contenido](https://openings.dev/copyright/) o escribe a support@openings.dev.
 
 ## 4. Datos estáticos y disponibilidad
 
 El sitio y sus datos estáticos públicos pueden cambiar, retrasarse, quedar incompletos o no estar disponibles. La cobertura del índice se limita a las fuentes compatibles y no constituye un registro completo de todos los empleos tecnológicos. Las funciones, los formatos de archivo y la cobertura de indexación pueden cambiar o dejar de ofrecerse.
+
+Durante la sincronización, Openings oculta las ofertas cuando la issue se cierra o lleva 90 días sin actualizarse. Los cambios pueden tardar en reflejarse en todos los canales. Algunas redes requieren intervención manual.
 
 ## 5. Servicios externos y candidaturas
 

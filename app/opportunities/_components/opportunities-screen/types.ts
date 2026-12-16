@@ -9,7 +9,6 @@ import type { TechnologyMatchMode } from "@/lib/opportunities/types";
 
 export {
   OpportunityIssueState,
-  OpportunitySalaryPeriod,
   OpportunitySortOrder,
   OpportunitySourceType,
   OpportunityViewMode,
@@ -21,7 +20,6 @@ export type {
   OpportunityFilterFacets,
   OpportunityItem,
   OpportunityPerson,
-  OpportunitySalary,
   UserProfileSummary,
 } from "@/lib/opportunities/types";
 
@@ -39,7 +37,6 @@ export interface OpportunityFiltersState {
   employmentTypes: string[];
   languages: string[];
   freshnessDays: string;
-  salaryOnly: boolean;
   savedOnly: boolean;
   newOnly: boolean;
   searchText: string;
@@ -92,7 +89,6 @@ export type ActiveOpportunityFilterKind =
   | "employment"
   | "language"
   | "freshness"
-  | "salary"
   | "saved"
   | "new";
 

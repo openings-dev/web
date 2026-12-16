@@ -14,7 +14,6 @@ const FILTER_DIMENSIONS: Partial<Record<keyof OpportunityFiltersState, Telemetry
   seniority: "seniority",
   employmentTypes: "employment-type",
   freshnessDays: "freshness",
-  salaryOnly: "salary",
 };
 
 function lengthBucket(length: number): "1-3" | "4-10" | "11-30" | "31+" {

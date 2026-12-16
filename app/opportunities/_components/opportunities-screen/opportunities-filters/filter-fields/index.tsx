@@ -89,7 +89,6 @@ export function FilterFields({
           sortOldest: labels.sortOldest,
           sortRelevance: labels.sortRelevance,
           sortUpdated: labels.sortUpdated,
-          sortSalary: labels.sortSalary,
         }}
         portalContainer={portalContainer}
         onSortOrderChange={(value) =>

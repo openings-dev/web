@@ -1,6 +1,6 @@
 # Panoramica di openings.dev
 
-`openings.dev` aiuta a trovare offerte di lavoro tech già condivise nelle comunità pubbliche su GitHub. Raccoglie gli annunci in un'interfaccia di ricerca e mantiene il link alla fonte originale di ogni offerta.
+Openings indicizza le offerte aperte condivise nelle issue pubbliche delle comunità GitHub selezionate. Il riepilogo può includere ruolo, azienda, località, modalità di lavoro e tecnologie. L’indice esclude la descrizione originale, la retribuzione e i recapiti personali.
 
 La disponibilità e le modalità di candidatura possono cambiare. Controllale sempre nella pubblicazione originale.
 
@@ -10,6 +10,7 @@ La disponibilità e le modalità di candidatura possono cambiare. Controllale se
 - Ordinare i risultati e scegliere tra la vista elenco e la griglia.
 - Consultare le pagine delle comunità e degli autori generate dai rispettivi annunci indicizzati.
 - Aprire un'offerta con il parametro condivisibile `?job=<id>` nella pagina di ricerca.
+- Apri `/jobs/<id>` per vedere il riepilogo e i link alle fonti. Verifica la issue originale prima di candidarti.
 - Tornare alla pubblicazione e al repository di origine per controllare i dettagli aggiornati.
 
 ## Come funziona
@@ -34,7 +35,7 @@ Il front-end usa Next.js App Router ed è esportato come sito statico. Non conti
 
 - Front-end: `openings-dev/web`.
 - Pipeline dei dati e file JSON statici: `openings-dev/data-pipeline`.
-- Fonti: pubblicazioni pubbliche supportate delle comunità GitHub.
+- Openings indicizza le issue pubbliche dei repository GitHub approvati nel catalogo.
 - Dati locali sulle offerte nel front-end: nessuno.
 - Route API locale per le offerte: nessuna.
 

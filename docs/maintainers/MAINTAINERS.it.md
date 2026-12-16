@@ -43,8 +43,4 @@ Openings facilita la ricerca degli annunci pubblici della comunità e mantiene i
 
 ## Correzione o rimozione
 
-Per correggere le informazioni di una comunità o chiedere la rimozione della sua pagina, usa il modulo pubblico e indica il link interessato e la modifica richiesta. Se la richiesta non deve essere pubblica, scrivi a `support@openings.dev`.
-
-```txt
-https://github.com/openings-dev/web/issues/new?template=content_correction.yml
-```
+Per richiedere una [correzione o rimozione](https://openings.dev/copyright/), invia l’URL o l’ID dell’offerta a [support@openings.dev](mailto:support@openings.dev). Evita di condividere dati personali o la descrizione originale nelle issue pubbliche.

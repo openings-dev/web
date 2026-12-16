@@ -24,11 +24,6 @@ export interface MonthlyReport extends MonthlyReportSummary {
   topCountries: MonthlyReportRanking[];
   topTechnologies: MonthlyReportRanking[];
   workModels: MonthlyReportRanking[];
-  salaryDisclosure: {
-    disclosed: number;
-    undisclosed: number;
-    percentage: number;
-  };
 }
 
 export interface MonthlyReportIndex {

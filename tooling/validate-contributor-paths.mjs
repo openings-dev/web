@@ -1,14 +1,13 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const [roadmap, contributing, communityKit, maintainers, featureForm, correctionForm, issueConfig] =
+const [roadmap, contributing, communityKit, maintainers, featureForm, issueConfig] =
   await Promise.all([
     readFile("docs/ROADMAP.md", "utf8"),
     readFile("docs/contributing/CONTRIBUTING.en.md", "utf8"),
     readFile("docs/COMMUNITY_KIT.md", "utf8"),
     readFile("docs/maintainers/MAINTAINERS.en.md", "utf8"),
     readFile(".github/ISSUE_TEMPLATE/feature_request.yml", "utf8"),
-    readFile(".github/ISSUE_TEMPLATE/content_correction.yml", "utf8"),
     readFile(".github/ISSUE_TEMPLATE/config.yml", "utf8"),
   ]);
 
@@ -28,11 +27,13 @@ assert.ok(contributing.includes(`](${docsUrl}/ROADMAP.md)`));
 for (const locale of ["en", "pt", "es", "it", "fr", "de"]) {
   const path = `docs/contributing/CONTRIBUTING.${locale}.md`;
   const guide = await readFile(path, "utf8");
+  const removal = await readFile(`docs/copyright/COPYRIGHT.${locale}.md`, "utf8");
+  assert.ok(removal.includes("mailto:support@openings.dev"));
   assert.ok(guide.includes(`](${docsUrl}/CODE_OF_CONDUCT.md)`), path);
 }
 assert.match(featureForm, /labels:\s*\["enhancement"\]/u);
 assert.match(featureForm, /Problem to solve/u);
-assert.match(correctionForm, /labels:\s*\["content-correction"\]/u);
+assert.ok(issueConfig.includes("https://openings.dev/copyright/"));
 assert.match(issueConfig, /Join the discussion/u);
 assert.match(issueConfig, /Pick a first issue/u);
 

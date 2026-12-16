@@ -15,6 +15,7 @@ const DOCUMENT_DESTINATIONS: ReadonlyArray<{
   { key: "methodology", href: PUBLIC_ROUTES.methodology },
   { key: "privacy", href: PUBLIC_ROUTES.privacy },
   { key: "terms", href: PUBLIC_ROUTES.terms },
+  { key: "copyright", href: PUBLIC_ROUTES.copyright },
 ];
 
 export function DocumentNavigation({

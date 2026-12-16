@@ -68,6 +68,19 @@ export function DataConfidence({ item, summary, locale, copy }: DataConfidencePr
           </li>
         ))}
       </ul>
+      {item.contentLicenses?.length ? (
+        <details className="mt-4 text-xs leading-5 text-muted-foreground">
+          <summary className="cursor-pointer font-medium text-primary-deep">{copy.licenses}</summary>
+          {item.contentLicenses.map((license) => (
+            <div key={license.repository} className="mt-3">
+              <a href={license.licenseUrl} target="_blank" rel="noreferrer" className="text-primary-deep underline-offset-4 hover:underline">
+                {license.repository} · {license.spdx}
+              </a>
+              <p className="mt-2 whitespace-pre-line [overflow-wrap:anywhere]">{license.notice}</p>
+            </div>
+          ))}
+        </details>
+      ) : null}
       <p className="mt-5 text-xs leading-5 text-muted-foreground">{copy.originalAuthority}</p>
     </section>
   );

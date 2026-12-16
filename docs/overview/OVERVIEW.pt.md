@@ -1,6 +1,6 @@
 # Visão geral do openings.dev
 
-O Openings ajuda pessoas a encontrar vagas de tecnologia publicadas em comunidades públicas no GitHub. Os anúncios ficam mais fáceis de buscar sem substituir sua fonte original.
+O Openings indexa vagas abertas publicadas em issues públicas de comunidades selecionadas no GitHub. O resumo pode incluir cargo, empresa, localização, modalidade e tecnologias. O índice exclui a descrição original, a remuneração e os contatos pessoais.
 
 O front-end usa o Next.js App Router e é exportado como páginas estáticas. Ele não armazena dados de vagas localmente. A aplicação consome arquivos JSON brutos publicados pelo repositório separado `openings-dev/data-pipeline` como uma interface pública de dados estáticos.
 
@@ -9,6 +9,7 @@ O front-end usa o Next.js App Router e é exportado como páginas estáticas. El
 - Lista vagas de tecnologia abertas publicadas em repositórios públicos configurados no GitHub.
 - Oferece filtros por repositório, região, país, tags e autores no GitHub, além de opções de ordenação e visualização.
 - Gera páginas estáticas de comunidades e autores com base nos dados remotos. Os detalhes de uma vaga são abertos na rota de descoberta pelo parâmetro `?job=<id>`.
+- Abra `/jobs/<id>` para ver o resumo e os links de origem. Confira a issue original antes de se candidatar.
 - Renderiza a documentação do projeto e as páginas de políticas a partir de arquivos Markdown locais.
 - Preserva a procedência dos dados com links para o anúncio público e o repositório de origem.
 
@@ -26,7 +27,7 @@ O front-end usa o Next.js App Router e é exportado como páginas estáticas. El
 - Pipeline e dados estáticos brutos: `openings-dev/data-pipeline`.
 - Arquivos locais de dados de vagas no front-end: nenhum.
 - Rota local de API para vagas: nenhuma.
-- Tipos de fonte aceitos: issues, discussões e painéis públicos de comunidades no GitHub.
+- O Openings indexa issues públicas do GitHub de repositórios aprovados no catálogo.
 
 ## Resumo da arquitetura
 

@@ -37,8 +37,4 @@ A página facilita a busca, a filtragem e o compartilhamento desses anúncios. C
 
 ## Correções ou remoção
 
-Para pedir uma correção ou remoção, use o formulário público específico. Se o pedido não puder ser público, escreva para `support@openings.dev`.
-
-```txt
-https://github.com/openings-dev/web/issues/new?template=content_correction.yml
-```
+Para pedir [correção ou remoção](https://openings.dev/copyright/), envie a URL ou o ID da vaga para [support@openings.dev](mailto:support@openings.dev). Evite incluir dados pessoais ou a descrição original em issues públicas.

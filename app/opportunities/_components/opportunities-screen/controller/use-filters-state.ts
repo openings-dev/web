@@ -91,7 +91,6 @@ function filtersAreEqual(left: OpportunityFiltersState, right: OpportunityFilter
     && left.employmentTypes.join("\0") === right.employmentTypes.join("\0")
     && left.languages.join("\0") === right.languages.join("\0")
     && left.freshnessDays === right.freshnessDays
-    && left.salaryOnly === right.salaryOnly
     && left.savedOnly === right.savedOnly
     && left.newOnly === right.newOnly
   );

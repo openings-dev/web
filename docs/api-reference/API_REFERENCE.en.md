@@ -22,6 +22,10 @@ api/page-lookup.json
 api/pages/page-0001.json
 api/jobs/<bucket>.json
 api/job-ids.json
+api/aliases.json
+api/visibility.json
+api/source-licenses.json
+api/status.json
 api/facet-index.json
 api/search-index.json
 index.json
@@ -100,7 +104,9 @@ if (!detailsResponse.ok) {
 }
 const details = await detailsResponse.json();
 
-const opportunity = details.items[id];
+const item = details.items[id];
+const opportunity = item?.issueState === "open" &&
+  item.factualVersion === 1 && !item.publicationHold ? item : null;
 ```
 
 ## Repository Catalog
@@ -113,6 +119,10 @@ https://raw.githubusercontent.com/openings-dev/data-pipeline/main/src/modules/ca
 
 ## Data Contract Notes
 
+`api/job-ids.json` lists active jobs. `api/aliases.json` maps duplicate IDs to canonical IDs. Repository files can include minimal control records for closed or suspended issues. Skip records with `publicationHold: true` or `issueState` other than `open`.
+
+Use `factualVersion: 1` records from the current job index. Treat `description` and `excerpt` as plain text and link to the source. Never restore original text, pay, personal details or withdrawn listings from an earlier version.
+
 - Data is generated from public GitHub sources.
 - The front-end does not use local JSON data or mocks.
 - Raw files are cacheable static assets.
@@ -123,6 +133,6 @@ https://raw.githubusercontent.com/openings-dev/data-pipeline/main/src/modules/ca
 
 ## Support
 
-Open an issue for static-data questions or contract proposals:
+For questions about the data contract, contact [support@openings.dev](mailto:support@openings.dev).
 
-- [GitHub issue forms](https://github.com/openings-dev/web/issues/new/choose)
+For [corrections or removal](https://openings.dev/copyright/), send the URL or listing ID to [support@openings.dev](mailto:support@openings.dev). Keep personal information and the original description out of public issues.

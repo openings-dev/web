@@ -7,6 +7,7 @@ export type DocumentPageKey =
   | "contributing"
   | "privacy"
   | "terms"
+  | "copyright"
   | "methodology";
 
 export interface DocumentPageProps {

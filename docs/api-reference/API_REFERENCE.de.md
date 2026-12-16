@@ -25,6 +25,10 @@ api/page-lookup.json
 api/pages/page-0001.json
 api/jobs/<bucket>.json
 api/job-ids.json
+api/aliases.json
+api/visibility.json
+api/source-licenses.json
+api/status.json
 api/facet-index.json
 api/search-index.json
 index.json
@@ -97,7 +101,9 @@ const firstPage = await readJson(manifest.pages[0].file);
 const id = firstId;
 const bucket = id.replace(/^gh_/, "").slice(0, 2);
 const details = await readJson(`api/jobs/${bucket}.json`);
-const opportunity = details.items[id];
+const item = details.items[id];
+const opportunity = item?.issueState === "open" &&
+  item.factualVersion === 1 && !item.publicationHold ? item : null;
 ```
 
 ## Repository-Katalog
@@ -110,6 +116,10 @@ https://raw.githubusercontent.com/openings-dev/data-pipeline/main/src/modules/ca
 
 ## Regeln für den Datenvertrag
 
+`api/job-ids.json` listet aktive Stellen auf. `api/aliases.json` ordnet doppelte IDs der jeweiligen Haupt-ID zu. Die Dateien pro Repository können minimale Kontrolldaten zu geschlossenen oder ausgesetzten Issues enthalten. Überspringe Einträge mit `publicationHold: true` oder einem anderen `issueState` als `open`.
+
+Verwende Einträge mit `factualVersion: 1` aus dem aktuellen Index. Zeige `description` und `excerpt` als Klartext mit Link zur Quelle an. Stelle ursprüngliche Texte, Gehaltsangaben, persönliche Daten oder entfernte Stellen nicht aus alten Versionen wieder her.
+
 - Behandle die Dateien als cachefähige statische Ressourcen.
 - Nutze `dataHash`, um Inhaltsänderungen zu erkennen, und `generatedAt`, um den Erzeugungszeitpunkt zu lesen.
 - Leite aus `generatedAt` nicht ab, dass eine Stelle noch verfügbar ist.
@@ -118,6 +128,6 @@ https://raw.githubusercontent.com/openings-dev/data-pipeline/main/src/modules/ca
 
 ## Support
 
-Stelle Fragen zu den Dateien und Vorschläge zum Datenvertrag über ein Issue-Formular:
+Bei Fragen zum Datenvertrag schreibe an [support@openings.dev](mailto:support@openings.dev).
 
-- [Issue-Formulare von openings.dev](https://github.com/openings-dev/web/issues/new/choose)
+Für eine [Korrektur oder Entfernung](https://openings.dev/copyright/) sende die URL oder Stellen-ID an [support@openings.dev](mailto:support@openings.dev). Lass persönliche Daten und den ursprünglichen Anzeigentext in öffentlichen Issues weg.

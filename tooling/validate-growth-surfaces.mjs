@@ -51,49 +51,12 @@ assert.match(siteIdentitySource, /sameAs/u);
 assert.match(siteIdentitySource, /EXTERNAL_ROUTES\.githubRepository/u);
 assert.match(siteIdentitySource, /replace\(\/<\/gu, "\\\\u003c"\)/u);
 
-const jobPostingSource = await readFile("lib/metadata/job-posting.ts", "utf8");
-const jobPosting = await import(dataModule(jobPostingSource));
-const eligibleJob = {
-  id: "job-1",
-  issueState: "open",
-  title: "Senior React Engineer",
-  description: "Build accessible web products with a distributed team. This is a complete public role description.\n\n## How to apply\nApply at https://jobs.example.com/roles/123",
-  companyName: "Acme",
-  createdAt: "2026-08-25T12:00:00.000Z",
-  freshness: { status: "fresh" },
-  jobLocation: { country: "Brazil", countryCode: "BR", workModel: "hybrid", remoteScope: "unspecified" },
-  dataProvenance: { location: "declared", salary: "unknown", seniority: "declared", workModel: "declared" },
-  taxonomy: { employmentTypes: ["full-time"] },
-};
-assert.deepEqual(jobPosting.evaluateJobPostingEligibility(eligibleJob), {
-  eligible: true,
-  reasons: [],
-});
-for (const [overrides, reason] of [
-  [{ issueState: "closed" }, "closed"],
-  [{ freshness: { status: "stale" } }, "stale"],
-  [{ title: "Job" }, "missing-title"],
-  [{ description: "Short" }, "missing-description"],
-  [{ companyName: undefined }, "missing-organization"],
-  [{ jobLocation: undefined, dataProvenance: { ...eligibleJob.dataProvenance, location: "unknown", workModel: "unknown" } }, "missing-location"],
-  [{ description: "A complete visible description about this role, team, responsibilities, and qualifications without any application instructions or external link." }, "missing-application-path"],
-]) {
-  assert.equal(
-    jobPosting.evaluateJobPostingEligibility({ ...eligibleJob, ...overrides }).reasons.includes(reason),
-    true,
-    reason,
-  );
-}
-const jsonLd = jobPosting.buildJobPostingJsonLd(eligibleJob);
-assert.equal(jsonLd["@type"], "JobPosting");
-assert.equal(jsonLd.hiringOrganization.name, "Acme");
-assert.equal(jsonLd.jobLocation.address.addressCountry, "BR");
-assert.equal("baseSalary" in jsonLd, false);
-assert.equal("validThrough" in jsonLd, false);
-assert.doesNotMatch(jobPosting.serializeJobPostingJsonLd({ unsafe: "</script>" }), /<\/script>/u);
 const jobPageSource = await readFile("app/jobs/[id]/page.tsx", "utf8");
-assert.match(jobPageSource, /application\/ld\+json/u);
-assert.match(jobPageSource, /serializeJobPostingJsonLd/u);
+assert.doesNotMatch(jobPageSource, /JobPosting|application\/ld\+json/u);
+const socialCardSource = await readFile("lib/metadata/social-card-presentations.ts", "utf8");
+assert.doesNotMatch(socialCardSource, /salary|item\.description|item\.excerpt/iu);
+const reportCardSource = await readFile("app/reports/opengraph-image.tsx", "utf8");
+assert.doesNotMatch(reportCardSource, /salary/iu);
 
 const atomSource = await readFile("lib/feeds/atom.ts", "utf8");
 const atom = await import(dataModule(atomSource));
@@ -141,7 +104,8 @@ assert.match(layoutSource, /"application\/atom\+xml"/u);
 
 const curatedSource = await readFile("lib/discovery/curated-pages.ts", "utf8");
 const curated = await import(dataModule(curatedSource));
-assert.equal(curated.CURATED_DISCOVERY_PRESETS.length, 10);
+assert.equal(curated.CURATED_DISCOVERY_PRESETS.length, 9);
+assert.equal(curated.curatedPresetBySlug("salary"), null);
 for (const preset of curated.CURATED_DISCOVERY_PRESETS) {
   assert.equal(Object.keys(preset.copy).sort().join(","), "de,en,es,fr,it,pt");
   for (const content of Object.values(preset.copy)) {

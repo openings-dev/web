@@ -147,7 +147,6 @@ export function OpportunitiesQuickFilters({
               recent: filterMessages.sortRecent,
               oldest: filterMessages.sortOldest,
               updated: filterMessages.sortUpdated,
-              salary: filterMessages.sortSalary,
             }[item.value] ?? item.label,
           };
         case "work-model":
@@ -158,13 +157,12 @@ export function OpportunitiesQuickFilters({
         case "employment":
         case "language":
         case "freshness":
-        case "salary":
         case "saved":
         case "new":
           return item;
       }
     });
-  }, [filterMessages.allCountries, filterMessages.sortOldest, filterMessages.sortRecent, filterMessages.sortRelevance, filterMessages.sortSalary, filterMessages.sortUpdated, filters, forcedScope, options.authors, options.countries, options.regions, options.repositories, options.tags]);
+  }, [filterMessages.allCountries, filterMessages.sortOldest, filterMessages.sortRecent, filterMessages.sortRelevance, filterMessages.sortUpdated, filters, forcedScope, options.authors, options.countries, options.regions, options.repositories, options.tags]);
 
   const handleStackChange = React.useCallback(
     (values: string[]) => {

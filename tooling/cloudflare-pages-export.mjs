@@ -1,3 +1,4 @@
+import { routeListing } from "./listing-visibility.mjs";
 import { copyFile, cp, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -111,18 +112,10 @@ const withdrawnJobs = new Set([
   "ce6c6b8d7982e1bff6db12de8426dc98fa7a619eca9d387cc0e5b64feb128730",
 ]);
 
-async function isWithdrawn(path) {
-  let route;
-  try { route = decodeURIComponent(path); } catch { return false; }
-  const parts = route.split("/").filter(Boolean);
-  if (parts[0] !== "jobs" || !parts[1]?.startsWith("gh_")) return false;
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(parts[1]));
-  const key = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
-  return withdrawnJobs.has(key);
-}
+${routeListing.toString()}
 
-function withEntityMetadata(response, path) {
-  if (!published.has(path) || response.status !== 200 ||
+function withEntityMetadata(response, path, activeJob = false) {
+  if ((!activeJob && !published.has(path)) || response.status !== 200 ||
       !response.headers.get("content-type")?.includes("text/html")) return response;
 
   const canonical = "https://openings.dev" + path + "/";
@@ -166,12 +159,8 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname.endsWith("/") ? url.pathname.slice(0, -1) : url.pathname;
-    if (await isWithdrawn(path)) {
-      return new Response("Gone", { status: 410, headers: {
-        "Cache-Control": "no-store",
-        "X-Robots-Tag": "noindex, nofollow",
-      } });
-    }
+    const listing = await routeListing(request, env, withdrawnJobs, withEntityMetadata);
+    if (listing) return listing;
     if (ENTITY_ROUTE.test(url.pathname)) {
       const target = new URL(\`/web/openings\${url.pathname}\`, PLATFORM_ORIGIN);
       try {

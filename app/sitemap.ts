@@ -66,6 +66,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry("/methodology", RELEASE_DATE, "monthly", 0.6),
     entry("/privacy", RELEASE_DATE, "monthly", 0.3),
     entry("/terms", RELEASE_DATE, "monthly", 0.3),
+    entry("/copyright", "2026-12-16", "monthly", 0.3),
   ];
   const localizedStaticPages = LOCALIZED_ENTRY_LOCALES.flatMap((locale) => [
     entry(

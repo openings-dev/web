@@ -6,7 +6,6 @@ import { useSearchParams } from "next/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { useI18n } from "@/components/providers/i18n-provider/use-i18n";
 import { Button } from "@/components/ui/button";
-import { formatSalary } from "@/app/opportunities/_components/opportunities-screen/shared/format-salary";
 import { fetchOpportunityById } from "@/lib/opportunities/api";
 import { buildComparisonHref, parseComparisonIds } from "@/lib/opportunities/comparison";
 import type { OpportunityItem } from "@/lib/opportunities/types";
@@ -49,14 +48,6 @@ export function ComparisonScreen(): React.ReactNode {
     dateStyle: "medium",
     timeZone: "UTC",
   }), [locale]);
-  const salary = React.useCallback((item: OpportunityItem) => formatSalary(item.salary, locale, {
-    month: messages.opportunities.card.salaryPeriodMonth,
-    year: messages.opportunities.card.salaryPeriodYear,
-    hour: messages.opportunities.card.salaryPeriodHour,
-    from: messages.opportunities.card.salaryFrom,
-    upTo: messages.opportunities.card.salaryUpTo,
-    range: messages.opportunities.card.salaryRange,
-  }), [locale, messages.opportunities.card]);
   const removeHref = (id: string) => buildComparisonHref(items.filter((item) => item.id !== id).map((item) => item.id));
 
   return (
@@ -99,7 +90,6 @@ export function ComparisonScreen(): React.ReactNode {
             </thead>
             <tbody>
               {[
-                [copy.salary, (item: OpportunityItem) => salary(item)],
                 [copy.location, (item: OpportunityItem) => item.jobLocation?.displayText],
                 [messages.opportunities.filters.workModeLabel, (item: OpportunityItem) => item.jobLocation?.workModel],
                 [copy.stack, (item: OpportunityItem) => item.taxonomy?.technologies.join(", ")],

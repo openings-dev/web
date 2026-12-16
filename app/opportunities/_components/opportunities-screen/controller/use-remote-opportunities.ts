@@ -65,7 +65,7 @@ function itemMatchesServerFilters(
     matchesCountry &&
     matchesTags &&
     matchesAuthors && matchesStructured && matchesTechnologies && matchesFreshness &&
-    (!filters.salaryOnly || Boolean(item.salary)) && matchesIncluded && matchesCreatedAfter && matchesExcluded
+    matchesIncluded && matchesCreatedAfter && matchesExcluded
   );
 }
 
