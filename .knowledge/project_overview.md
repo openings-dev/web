@@ -29,10 +29,10 @@ The frontend owns presentation, filtering interaction, route generation, localiz
 - `/compare?jobs=<id>,<id>` — shareable comparison for two or three jobs
 - `/status` — public community synchronization status
 - `/design` — production design-system showcase
-- `/overview`, `/privacy`, and `/terms` — project documents
+- `/docs/overview`, `/methodology`, `/privacy`, and `/terms` — project documents
 - `/docs/api`, `/docs/contributing`, and `/docs/maintainers` — contributor documents
 
-Legacy `/community`, `/users`, and `/design-system` paths are static compatibility pages that forward to the canonical routes. Preserve these verified redirects during refactoring.
+Legacy `/overview`, `/community`, `/users`, and `/design-system` paths are static compatibility pages that forward to the canonical routes. Preserve these verified redirects during refactoring.
 
 ## Non-goals
 

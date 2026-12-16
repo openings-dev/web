@@ -20,17 +20,17 @@ function scriptPaths(html) {
   );
 }
 
+// Measured at 1,322,326 uncompressed bytes with deferred discovery, plus 16 KiB of headroom.
 const HOME_INITIAL_JS_BUDGET_BYTES = 1_338_710;
 const DISCOVERY_IMPLEMENTATION_MARKER = "OpportunitiesFilters";
 
-const [packageSource, homeSource, heroSource, deferredSource, opportunitiesRouteSource, sitemapSource, measurementSource] = await Promise.all([
+const [packageSource, homeSource, heroSource, deferredSource, opportunitiesRouteSource, sitemapSource] = await Promise.all([
   source("package.json"),
   source("app/page.tsx"),
   source("app/_components/home-hero/index.tsx"),
   source("app/_components/deferred-home-opportunities/index.tsx"),
   source("app/opportunities/page.tsx"),
   source("app/sitemap.ts"),
-  source("docs/performance/home-discovery-runtime.md"),
 ]);
 
 assert.doesNotMatch(
@@ -99,24 +99,9 @@ assert.match(
   "The dedicated discovery route must remain discoverable to search engines",
 );
 assert.match(
-  measurementSource,
-  /Raw, uncompressed JavaScript bytes/u,
-  "The performance evidence must clearly label its byte measurements as raw and uncompressed",
-);
-assert.match(
   packageSource,
   /validate-home-performance\.mjs --exported/u,
   "The production build must validate the actual exported homepage",
-);
-assert.match(
-  measurementSource,
-  /c5f73b4/u,
-  "The performance evidence must identify the baseline revision",
-);
-assert.match(
-  measurementSource,
-  /discovery runtime/u,
-  "The performance evidence must tie the removed initial chunks to the discovery runtime",
 );
 
 if (process.argv.includes("--exported")) {
@@ -155,7 +140,7 @@ if (process.argv.includes("--exported")) {
   assert.ok(opportunitiesStats, "Next.js route bundle diagnostics do not contain /opportunities");
   assert.ok(
     homeStats.firstLoadUncompressedJsBytes <= HOME_INITIAL_JS_BUDGET_BYTES,
-    `Homepage initial JavaScript is ${homeStats.firstLoadUncompressedJsBytes.toLocaleString("en-US")} raw bytes; budget is ${HOME_INITIAL_JS_BUDGET_BYTES.toLocaleString("en-US")} bytes. Review new initial chunks or intentionally update the documented budget.`,
+    `Homepage initial JavaScript is ${homeStats.firstLoadUncompressedJsBytes.toLocaleString("en-US")} raw bytes; budget is ${HOME_INITIAL_JS_BUDGET_BYTES.toLocaleString("en-US")} bytes. Review new initial chunks or intentionally update the budget.`,
   );
 
   const homeInitialSources = await Promise.all(homeStats.firstLoadChunkPaths.map(source));

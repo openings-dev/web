@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 const [workflow, releaseConfig, changelog] = await Promise.all([
   readFile(".github/workflows/publish-release.yml", "utf8"),
   readFile(".github/release.yml", "utf8"),
-  readFile("CHANGELOG.md", "utf8"),
+  readFile("docs/CHANGELOG.md", "utf8"),
 ]);
 
 assert.match(workflow, /tags:\s*\n\s*- ["']v\*["']/u);

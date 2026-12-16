@@ -35,7 +35,7 @@ Le front-end utilise l’App Router de Next.js et produit des pages statiques. I
 - `components/` contient la structure partagée et les composants d’interface réutilisables.
 - `lib/opportunities/` contient l’accès aux fichiers distants, le routage et les types du domaine.
 - `lib/utils/` contient les utilitaires indépendants du framework.
-- `docs/` et les fichiers Markdown à la racine alimentent les routes de documentation.
+- Les fichiers Markdown de `docs/` contiennent la documentation et les politiques dans les six langues.
 
 ## Périmètre du produit
 

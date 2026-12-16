@@ -307,32 +307,46 @@ assert.match(updatesTelemetrySource, /hashchange/u);
 assert.match(routesSource, /updates:\s*"\/updates"/u);
 assert.match(footerSource, /PUBLIC_ROUTES\.updates/u);
 
-const methodologyPaths = [
-  "METHODOLOGY.md",
-  "docs/methodology/METHODOLOGY.pt.md",
-  "docs/methodology/METHODOLOGY.es.md",
-  "docs/methodology/METHODOLOGY.it.md",
-  "docs/methodology/METHODOLOGY.fr.md",
-  "docs/methodology/METHODOLOGY.de.md",
-];
-const methodologyDocuments = await Promise.all(
-  methodologyPaths.map((path) => readFile(path, "utf8")),
-);
-for (const document of methodologyDocuments) {
+const [localesSource, documentTypesSource, configSource, readerSource] = await Promise.all([
+  readFile("lib/constants/locales.ts", "utf8"),
+  readFile("lib/content/document-types.ts", "utf8"),
+  readFile("lib/content/document-config.ts", "utf8"),
+  readFile("lib/content/read-project-document.ts", "utf8"),
+]);
+const localesUrl = dataModule(transpile(localesSource));
+const { ProjectDocumentKey } = await import(dataModule(transpile(documentTypesSource)));
+const configUrl = dataModule(transpile(configSource));
+const { readProjectDocumentBundle } = await import(dataModule(
+  transpile(readerSource)
+    .replace('from "@/lib/constants/locales"', `from "${localesUrl}"`)
+    .replace('from "./document-config"', `from "${configUrl}"`),
+));
+
+const documentKeys = Object.values(ProjectDocumentKey);
+assert.equal(documentKeys.length, 7);
+const documents = new Map();
+for (const key of documentKeys) {
+  const { markdownByLocale, sourceFileByLocale } = await readProjectDocumentBundle(key);
+  const stem = key.toUpperCase().replaceAll("-", "_");
+  for (const locale of ["en", "pt", "es", "it", "fr", "de"]) {
+    const path = `docs/${key}/${stem}.${locale}.md`;
+    assert.equal(sourceFileByLocale[locale], path, `Missing document or incorrect path for ${path}`);
+    assert.match(markdownByLocale[locale], /^# \S/mu, path);
+    assert.equal(markdownByLocale[locale], await readFile(path, "utf8"), path);
+  }
+  documents.set(key, markdownByLocale);
+}
+
+const methodologyDocuments = documents.get(ProjectDocumentKey.Methodology);
+for (const document of Object.values(methodologyDocuments)) {
   assert.equal((document.match(/^## /gmu) ?? []).length, 12);
   assert.match(document, /support@openings\.dev/u);
   assert.match(document, /Sentry/u);
   assert.match(document, /Mixpanel/u);
 }
-assert.match(methodologyDocuments[0], /every three hours/iu);
-assert.match(methodologyDocuments[0], /original GitHub issue is authoritative/iu);
-const [documentTypesSource, documentConfigSource, methodologyPageSource] = await Promise.all([
-  readFile("lib/content/document-types.ts", "utf8"),
-  readFile("lib/content/document-config.ts", "utf8"),
-  readFile("app/methodology/page.tsx", "utf8"),
-]);
-assert.match(documentTypesSource, /Methodology\s*=\s*"methodology"/u);
-assert.match(documentConfigSource, /METHODOLOGY\.md/u);
+assert.match(methodologyDocuments.en, /every three hours/iu);
+assert.match(methodologyDocuments.en, /original GitHub issue is authoritative/iu);
+const methodologyPageSource = await readFile("app/methodology/page.tsx", "utf8");
 assert.match(methodologyPageSource, /ProjectDocumentKey\.Methodology/u);
 assert.match(routesSource, /methodology:\s*"\/methodology"/u);
 assert.equal(

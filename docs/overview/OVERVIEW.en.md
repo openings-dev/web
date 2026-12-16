@@ -34,7 +34,7 @@ The front-end is a Next.js App Router project exported as static pages. It does 
 - `components/` owns reusable shell and UI primitives.
 - `lib/opportunities/` owns remote data services, routing helpers, and opportunity domain types.
 - `lib/utils/` owns framework-agnostic utilities.
-- `docs/` and root markdown files provide content for documentation routes.
+- The Markdown files in `docs/` supply the content for documentation and policy pages in all six languages.
 
 ## Current Scope
 

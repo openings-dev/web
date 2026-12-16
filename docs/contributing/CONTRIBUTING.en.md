@@ -25,7 +25,7 @@ Use [`openings-dev/data-pipeline`](https://github.com/openings-dev/data-pipeline
 - Open a [Source repository request](https://github.com/openings-dev/web/issues/new?template=source_repository.yml) when a public GitHub community regularly publishes job listings.
 - Use the [content correction form](https://github.com/openings-dev/web/issues/new?template=content_correction.yml) for inaccurate or removable indexed content.
 - Start in [GitHub Discussions](https://github.com/openings-dev/web/discussions) when the idea still needs exploration.
-- Review the [public roadmap](./ROADMAP.md) for the current direction.
+- Review the [public roadmap](https://github.com/openings-dev/web/blob/main/docs/ROADMAP.md) for the current direction.
 
 ## Data Rules
 
@@ -96,4 +96,4 @@ npm run build
 
 ## Code of Conduct
 
-By participating, you agree to follow the [Code of Conduct](https://github.com/openings-dev/web/blob/main/CODE_OF_CONDUCT.md).
+By participating, you agree to follow the [Code of Conduct](https://github.com/openings-dev/web/blob/main/docs/CODE_OF_CONDUCT.md).

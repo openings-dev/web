@@ -34,7 +34,7 @@ O front-end usa o Next.js App Router e é exportado como páginas estáticas. El
 - `components/` contém a estrutura compartilhada da aplicação e os componentes de interface reutilizáveis.
 - `lib/opportunities/` contém os serviços de dados remotos, os helpers de roteamento e os tipos do domínio de vagas.
 - `lib/utils/` contém utilitários independentes de framework.
-- `docs/` e os arquivos Markdown na raiz fornecem o conteúdo das rotas de documentação.
+- Os arquivos Markdown em `docs/` fornecem o conteúdo das páginas de documentação e políticas nos seis idiomas.
 
 ## Escopo atual
 

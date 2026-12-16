@@ -88,4 +88,4 @@ npm run build
 
 ## Codice di condotta
 
-Partecipando, accetti di rispettare il [Codice di condotta](https://github.com/openings-dev/web/blob/main/CODE_OF_CONDUCT.md).
+Partecipando, accetti di rispettare il [Codice di condotta](https://github.com/openings-dev/web/blob/main/docs/CODE_OF_CONDUCT.md).

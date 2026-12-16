@@ -3,10 +3,10 @@ import { readFile } from "node:fs/promises";
 
 const [roadmap, contributing, communityKit, maintainers, featureForm, correctionForm, issueConfig] =
   await Promise.all([
-    readFile("ROADMAP.md", "utf8"),
-    readFile("CONTRIBUTING.md", "utf8"),
-    readFile("COMMUNITY_KIT.md", "utf8"),
-    readFile("MAINTAINERS.md", "utf8"),
+    readFile("docs/ROADMAP.md", "utf8"),
+    readFile("docs/contributing/CONTRIBUTING.en.md", "utf8"),
+    readFile("docs/COMMUNITY_KIT.md", "utf8"),
+    readFile("docs/maintainers/MAINTAINERS.en.md", "utf8"),
     readFile(".github/ISSUE_TEMPLATE/feature_request.yml", "utf8"),
     readFile(".github/ISSUE_TEMPLATE/content_correction.yml", "utf8"),
     readFile(".github/ISSUE_TEMPLATE/config.yml", "utf8"),
@@ -22,7 +22,14 @@ assert.match(communityKit, /Listed on openings\.dev/u);
 assert.match(communityKit, /communities\/OWNER\/REPOSITORY/u);
 assert.match(communityKit, /img\.shields\.io/u);
 assert.match(communityKit, /Request indexing/u);
-assert.match(maintainers, /COMMUNITY_KIT\.md/u);
+const docsUrl = "https://github.com/openings-dev/web/blob/main/docs";
+assert.ok(maintainers.includes(`](${docsUrl}/COMMUNITY_KIT.md)`));
+assert.ok(contributing.includes(`](${docsUrl}/ROADMAP.md)`));
+for (const locale of ["en", "pt", "es", "it", "fr", "de"]) {
+  const path = `docs/contributing/CONTRIBUTING.${locale}.md`;
+  const guide = await readFile(path, "utf8");
+  assert.ok(guide.includes(`](${docsUrl}/CODE_OF_CONDUCT.md)`), path);
+}
 assert.match(featureForm, /labels:\s*\["enhancement"\]/u);
 assert.match(featureForm, /Problem to solve/u);
 assert.match(correctionForm, /labels:\s*\["content-correction"\]/u);

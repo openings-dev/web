@@ -20,4 +20,4 @@ Pass the active locale explicitly to date and number formatting. Keep template s
 
 ## Documents
 
-Long-form project documents are localized Markdown rather than translation dictionary entries. `lib/content/markdown.ts` selects the corresponding file and falls back according to its verified contract. Preserve root English documents and localized files under `docs/`.
+Store each public document in all six languages under `docs/<document-key>/<STEM>.<locale>.md`. English uses the same layout as the other languages. For example, `docs/api-reference/API_REFERENCE.en.md` and `docs/api-reference/API_REFERENCE.pt.md` supply the English and Portuguese API reference. The document page shows an unavailable message if the selected version is missing.

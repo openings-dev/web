@@ -14,7 +14,7 @@ Use `next/link` for destinations and buttons for actions. Treat pathnames and va
 
 ## Markdown documents
 
-`lib/content/markdown.ts` maps document keys and locales to repository Markdown files, parses front matter where supported, and produces bundles rendered by shared document components. Keep filesystem access server-only and keep Markdown rendering independent from file lookup.
+`lib/content/document-config.ts` resolves document keys and locales to Markdown paths under `docs/`. The server reads each document with `lib/content/read-project-document.ts` and passes the localized content and source paths to the shared document page. Keep Markdown rendering independent from file lookup.
 
 Document routes should compose the shared document-page factory rather than repeat loading behavior. Preserve GFM rendering, safe link behavior, heading structure, and the existing localized fallback contract.
 

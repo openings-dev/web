@@ -28,7 +28,7 @@ Il front-end usa Next.js App Router ed è esportato come sito statico. Non conti
 - `components/` contiene la struttura condivisa e i componenti riutilizzabili.
 - `lib/opportunities/` gestisce gli URL remoti, la validazione, la normalizzazione, le query e i tipi di dominio.
 - `lib/utils/` contiene utility indipendenti dal framework.
-- `docs/` e i file Markdown nella directory principale forniscono i contenuti della documentazione e delle policy.
+- I file Markdown in `docs/` contengono la documentazione e le informative in tutte e sei le lingue.
 
 ## Confini del prodotto
 

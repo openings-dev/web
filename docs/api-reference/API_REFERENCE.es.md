@@ -29,7 +29,7 @@ countries/<country-code>/repositories/<repository-slug>.json
 
 ## `manifest.json`
 
-`api/manifest.json` es el punto de entrada para los clientes que muestran o filtran vacantes. El contrato actual usa `schemaVersion: 3` e incluye:
+`api/manifest.json` es el punto de entrada para los clientes que muestran o filtran vacantes. El contrato actual usa `schemaVersion: 6` e incluye:
 
 - `generatedAt`: fecha y hora en que se generaron los archivos.
 - `dataHash`: identificador de contenido de la versión publicada.
@@ -53,7 +53,7 @@ if (!response.ok) {
 
 const manifest = await response.json();
 
-if (manifest.schemaVersion !== 3) {
+if (manifest.schemaVersion !== 6) {
   throw new Error(`Versión no compatible: ${manifest.schemaVersion}`);
 }
 ```
@@ -90,7 +90,7 @@ const page = await pageResponse.json();
 El archivo indicado por `manifest.files.jobIds` enumera los IDs disponibles. Los registros detallados se agrupan según los dos primeros caracteres que siguen al prefijo `gh_`.
 
 ```ts
-const id = "gh_d84189d3af685f86cfe258c9";
+const id = firstId;
 const bucket = id.replace(/^gh_/, "").slice(0, 2);
 const detailsResponse = await fetch(`${baseUrl}/api/jobs/${bucket}.json`);
 

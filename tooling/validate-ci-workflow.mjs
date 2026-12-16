@@ -23,10 +23,6 @@ assert.match(workflow, /actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90
 assert.match(workflow, /actions\/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38/u);
 assert.match(workflow, /node-version: ["']20["']/u);
 assert.match(workflow, /npm ci/u);
-assert.match(workflow, /npm run test/u);
-assert.match(workflow, /npm run lint/u);
-assert.match(workflow, /npm run build/u);
-assert.match(workflow, /npm run test:metadata/u);
 assert.doesNotMatch(workflow, /contents: write|pull-requests: write/u);
 
 const commandOrder = [
@@ -35,8 +31,9 @@ const commandOrder = [
   "npm run build",
   "npm run test:metadata",
 ];
+const steps = workflow.split("\n").map((line) => line.trim());
 commandOrder.reduce((previousIndex, command) => {
-  const index = workflow.indexOf(command);
+  const index = steps.indexOf(`run: ${command}`);
   assert.ok(index > previousIndex, `${command} must follow its prerequisite`);
   return index;
 }, -1);

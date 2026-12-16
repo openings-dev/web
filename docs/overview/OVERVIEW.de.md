@@ -35,7 +35,7 @@ Das Frontend nutzt den Next.js App Router und wird als statische Website exporti
 - `components/` enthält die gemeinsam genutzte Struktur und wiederverwendbare UI-Komponenten.
 - `lib/opportunities/` enthält den Zugriff auf entfernte Dateien, Routing-Helfer und Domänentypen.
 - `lib/utils/` enthält frameworkunabhängige Hilfsfunktionen.
-- `docs/` und die Markdown-Dateien im Stammverzeichnis liefern die Inhalte der Dokumentationsrouten.
+- Die Markdown-Dateien in `docs/` enthalten die Dokumentation und die Richtlinien in allen sechs Sprachen.
 
 ## Produktumfang
 

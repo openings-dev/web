@@ -22,8 +22,8 @@
 </p>
 
 <p align="center">
-  <a href="./MAINTAINERS.md">Maintainer guide</a> ·
-  <a href="./CONTRIBUTING.md">Contributing</a> ·
-  <a href="./SUPPORT.md">Support</a> ·
+  <a href="./docs/">Documentation</a> ·
+  <a href="./docs/maintainers/MAINTAINERS.en.md">Maintainer guide</a> ·
+  <a href="./docs/SUPPORT.md">Support</a> ·
   <a href="./LICENSE">MIT</a>
 </p>

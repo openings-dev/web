@@ -10,7 +10,6 @@
     "build": "next build && node tooling/localize-exported-html.mjs && node tooling/validate-home-performance.mjs --exported && node tooling/publish-social-images.mjs",
     "build:cloudflare-production": "OPENINGS_CLOUDFLARE_SHELL_ONLY=1 npm run build && node tooling/cloudflare-pages-export.mjs",
     "pages:build": "npm ci && npm test && npm run lint && npm run build:cloudflare-production",
-    "start": "next start",
     "lint": "eslint",
     "test": "node tooling/run-validations.mjs",
     "test:home-performance": "node tooling/validate-home-performance.mjs",

@@ -34,7 +34,7 @@ countries/<country-code>/repositories/<repository-slug>.json
 
 ## Manifestdatei lesen
 
-`api/manifest.json` ist der Einstiegspunkt des Datensatzes. Die aktuelle Schemaversion ist `3`.
+`api/manifest.json` ist der Einstiegspunkt des Datensatzes. Die aktuelle Schemaversion ist `6`.
 
 ```ts
 const baseUrl =
@@ -52,7 +52,7 @@ async function readJson(path: string) {
 
 const manifest = await readJson("api/manifest.json");
 
-if (manifest.schemaVersion !== 3) {
+if (manifest.schemaVersion !== 6) {
   throw new Error(`Nicht unterstützte Schemaversion: ${manifest.schemaVersion}`);
 }
 ```
@@ -94,7 +94,7 @@ const firstPage = await readJson(manifest.pages[0].file);
 `api/job-ids.json` führt die verfügbaren IDs auf. Detaildatensätze werden anhand der ersten beiden Zeichen nach dem Präfix `gh_` gruppiert.
 
 ```ts
-const id = "gh_d84189d3af685f86cfe258c9";
+const id = firstId;
 const bucket = id.replace(/^gh_/, "").slice(0, 2);
 const details = await readJson(`api/jobs/${bucket}.json`);
 const opportunity = details.items[id];

@@ -54,7 +54,7 @@ const response = await fetch(`${baseUrl}/api/manifest.json`);
 if (!response.ok) throw new Error(`Manifest request failed: ${response.status}`);
 
 const manifest = await response.json();
-if (manifest.schemaVersion !== 3) {
+if (manifest.schemaVersion !== 6) {
   throw new Error(`Unsupported schema version: ${manifest.schemaVersion}`);
 }
 ```
@@ -92,7 +92,7 @@ const page = await pageResponse.json();
 Example:
 
 ```ts
-const id = "gh_d84189d3af685f86cfe258c9";
+const id = firstId;
 const bucket = id.replace(/^gh_/, "").slice(0, 2);
 const detailsResponse = await fetch(`${baseUrl}/api/jobs/${bucket}.json`);
 if (!detailsResponse.ok) {

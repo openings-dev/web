@@ -88,4 +88,4 @@ npm run build
 
 ## Verhaltenskodex
 
-Mit deiner Teilnahme erklärst du dich mit dem [Verhaltenskodex](https://github.com/openings-dev/web/blob/main/CODE_OF_CONDUCT.md) einverstanden.
+Mit deiner Teilnahme erklärst du dich mit dem [Verhaltenskodex](https://github.com/openings-dev/web/blob/main/docs/CODE_OF_CONDUCT.md) einverstanden.

@@ -34,7 +34,7 @@ countries/<country-code>/repositories/<repository-slug>.json
 
 ## Lire le fichier manifeste
 
-`api/manifest.json` est le point d’entrée du jeu de données. Le schéma actuel est la version `3`.
+`api/manifest.json` est le point d’entrée du jeu de données. Le schéma actuel est la version `6`.
 
 ```ts
 const baseUrl =
@@ -52,7 +52,7 @@ async function readJson(path: string) {
 
 const manifest = await readJson("api/manifest.json");
 
-if (manifest.schemaVersion !== 3) {
+if (manifest.schemaVersion !== 6) {
   throw new Error(`Version de schéma non prise en charge : ${manifest.schemaVersion}`);
 }
 ```
@@ -94,7 +94,7 @@ const firstPage = await readJson(manifest.pages[0].file);
 `api/job-ids.json` répertorie les identifiants disponibles. Les enregistrements détaillés sont regroupés à partir des deux premiers caractères qui suivent le préfixe `gh_`.
 
 ```ts
-const id = "gh_d84189d3af685f86cfe258c9";
+const id = firstId;
 const bucket = id.replace(/^gh_/, "").slice(0, 2);
 const details = await readJson(`api/jobs/${bucket}.json`);
 const opportunity = details.items[id];

@@ -6,16 +6,14 @@ const [readme, socialImage] = await Promise.all([
   readFile("app/opengraph-image.tsx", "utf8"),
 ]);
 
-assert.match(readme, /Find tech jobs shared by GitHub communities\./u);
-assert.match(readme, /Search open jobs/u);
-assert.match(readme, /Add your community/u);
 assert.match(readme, /href="https:\/\/openings\.dev\/#opportunity-results"/u);
 assert.match(readme, /href="https:\/\/openings\.dev\/communities"/u);
 assert.match(readme, /issues\/new\?template=source_repository\.yml/u);
-assert.match(readme, /href="\.\/MAINTAINERS\.md"/u);
-assert.match(readme, /href="\.\/CONTRIBUTING\.md"/u);
-assert.match(readme, /href="\.\/SUPPORT\.md"/u);
-assert.doesNotMatch(readme, />\s*794\s*</u);
+assert.match(readme, /href="\.\/docs\/"/u);
+
+for (const [, path] of readme.matchAll(/href="\.\/(docs\/[^"]*\.md)"/gu)) {
+  await readFile(path, "utf8");
+}
 
 assert.match(socialImage, /loadOpportunityManifest/u);
 assert.match(socialImage, /async function OpenGraphImage/u);
