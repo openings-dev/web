@@ -52,7 +52,7 @@ Job and author information changes when its public source and the published Open
 
 ## 8. Security
 
-Security vulnerabilities should be reported privately to security@openings.dev rather than in a public issue. Response times can vary because the project is maintained by contributors.
+Security vulnerabilities should be reported privately to support@openings.dev rather than in a public issue. Response times can vary because the project is maintained by contributors.
 
 ## 9. Policy updates
 

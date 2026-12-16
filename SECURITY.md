@@ -8,7 +8,7 @@ Security updates apply to the latest version published from the `main` branch.
 
 Please do not open public issues for security vulnerabilities.
 
-Send a report to: security@openings.dev
+Send a report to: support@openings.dev
 
 Include:
 
