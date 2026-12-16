@@ -104,6 +104,23 @@ const ENTITY_ROUTE = /^\\/(?:jobs\\/[^/]+|(?:authors|users)\\/[^/]+|(?:communiti
 
 const published = new Set(${JSON.stringify(published)});
 
+// Keep withdrawn listings and social media off the public site, including cached origin responses.
+const withdrawnJobs = new Set([
+  "ba864e8bef6db004daabd3eec7f5e3af56cd171dbe5b50b6912deb3f65a3c8f9",
+  "daaef9904b9b9f49311adedc82a18dfe1fa8851bbebaf69da1f85ec60a4e7efd",
+  "ce6c6b8d7982e1bff6db12de8426dc98fa7a619eca9d387cc0e5b64feb128730",
+]);
+
+async function isWithdrawn(path) {
+  let route;
+  try { route = decodeURIComponent(path); } catch { return false; }
+  const parts = route.split("/").filter(Boolean);
+  if (parts[0] !== "jobs" || !parts[1]?.startsWith("gh_")) return false;
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(parts[1]));
+  const key = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+  return withdrawnJobs.has(key);
+}
+
 function withEntityMetadata(response, path) {
   if (!published.has(path) || response.status !== 200 ||
       !response.headers.get("content-type")?.includes("text/html")) return response;
@@ -149,6 +166,12 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname.endsWith("/") ? url.pathname.slice(0, -1) : url.pathname;
+    if (await isWithdrawn(path)) {
+      return new Response("Gone", { status: 410, headers: {
+        "Cache-Control": "no-store",
+        "X-Robots-Tag": "noindex, nofollow",
+      } });
+    }
     if (ENTITY_ROUTE.test(url.pathname)) {
       const target = new URL(\`/web/openings\${url.pathname}\`, PLATFORM_ORIGIN);
       try {
