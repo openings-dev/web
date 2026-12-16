@@ -108,7 +108,7 @@ The current visual baseline is the Openings editorial system defined in `DESIGN.
 
 ```bash
 npm run lint
-npm run test:outreach
+npm test
 npm run build
 ```
 
