@@ -98,6 +98,13 @@ try {
     assert.equal((await lookup(id)).status, 503);
     const registry = { version: 1, active: { [id]: "2026-01-01T00:00:00Z" }, aliases: { [alias]: id },
       gone: [(await import("node:crypto")).createHash("sha256").update(gone).digest("hex")] };
+    let redirectMode;
+    globalThis.fetch = async (url, options) => {
+      redirectMode = options.redirect;
+      return Response.redirect("https://other.example/", 302);
+    };
+    assert.equal((await lookup(id)).status, 503);
+    assert.equal(redirectMode, "manual", "Pages must reject redirects without requiring the fetch_redirect_error flag");
     globalThis.fetch = async url => {
       assert.match(String(url), /raw\.githubusercontent\.com.*visibility\.json$/u);
       return Response.json(registry);

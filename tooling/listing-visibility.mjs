@@ -25,7 +25,9 @@ export async function routeListing(request, env, withdrawn, withMetadata) {
   try {
     const response = await fetch(
       "https://raw.githubusercontent.com/openings-dev/data-pipeline/main/snapshots/opportunities/api/visibility.json",
-      { redirect: "error", cf: { cacheTtl: 60, cacheEverything: true }, signal: AbortSignal.timeout(4000) },
+      // Pages runtimes without fetch_redirect_error only support manual or follow.
+      // Keep redirects local so the status check below rejects them.
+      { redirect: "manual", cf: { cacheTtl: 60, cacheEverything: true }, signal: AbortSignal.timeout(4000) },
     );
     if (!response.ok) return restricted(503);
     visibility = await response.json();
