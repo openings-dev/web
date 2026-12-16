@@ -27,6 +27,9 @@ Utilisez [`openings-dev/data-pipeline`](https://github.com/openings-dev/data-pip
 - Conservez la construction des URL de données brutes dans `lib/opportunities/static-api.ts`.
 - Conservez la lecture de l’API statique dans `lib/opportunities/api.ts`.
 - Conservez la lecture des instantanés dans `lib/opportunities/snapshot.ts`.
+- Utilisez les enregistrements `factualVersion: 1` de l’index courant. Affichez `description` et `excerpt` en texte brut avec un lien vers la source. Ne rétablissez pas la description originale, la rémunération, les coordonnées personnelles ni les offres retirées à partir d’une version précédente.
+
+Pour demander une [correction ou un retrait](https://openings.dev/copyright/), envoyez l’URL ou l’identifiant de l’offre à [support@openings.dev](mailto:support@openings.dev). Évitez de publier des données personnelles ou la description d’origine dans une issue publique.
 
 ## Environnement de développement
 
@@ -67,6 +70,7 @@ docs/                     fichiers Markdown localisés affichés par l’applica
 3. Exécutez les vérifications :
 
 ```bash
+npm test
 npm run lint
 npm run build
 ```

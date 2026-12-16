@@ -1,6 +1,6 @@
 # openings.dev Overview
 
-Openings helps people find technology jobs shared through public GitHub communities. It makes those listings searchable without replacing their original source.
+Openings indexes open job listings from public GitHub issues in selected communities. It publishes a short summary of the role, employer, location, work model and technologies when available. Original descriptions, pay and personal contact details are excluded.
 
 The front-end is a Next.js App Router project exported as static pages. It does not store opportunity data locally. The application reads raw JSON files published by the separate `openings-dev/data-pipeline` repository as a public static-data interface.
 
@@ -9,6 +9,7 @@ The front-end is a Next.js App Router project exported as static pages. It does 
 - Lists open technology jobs from configured public GitHub repositories.
 - Provides filters for repository, region, country, tags, authors, sort order, and view mode.
 - Generates static community and user pages from the remote dataset. Job details open in the discovery route through the `?job=<id>` query.
+- Open `/jobs/<id>` to review the summary and source links. Check the original issue for details before applying.
 - Renders project documentation and policy pages from local markdown content.
 - Keeps source provenance by linking back to the original public listing and repository.
 
@@ -26,7 +27,7 @@ The front-end is a Next.js App Router project exported as static pages. It does 
 - Data pipeline and raw static data: `openings-dev/data-pipeline`.
 - Local front-end data files: none.
 - Local opportunity API route: none.
-- Supported source types: public GitHub issues, discussions, and community boards.
+- Openings indexes public GitHub issues from the approved catalog.
 
 ## Architecture Summary
 

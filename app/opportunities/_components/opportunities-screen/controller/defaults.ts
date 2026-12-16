@@ -23,7 +23,6 @@ export const DEFAULT_FILTERS: OpportunityFiltersState = {
   employmentTypes: [],
   languages: [],
   freshnessDays: ALL_FILTER_VALUE,
-  salaryOnly: false,
   savedOnly: false,
   newOnly: false,
   searchText: "",

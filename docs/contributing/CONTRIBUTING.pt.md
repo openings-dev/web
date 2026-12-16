@@ -27,6 +27,9 @@ Use o repositório [`openings-dev/data-pipeline`](https://github.com/openings-de
 - Mantenha a construção das URLs de dados brutos em `lib/opportunities/static-api.ts`.
 - Mantenha as leituras da API estática em `lib/opportunities/api.ts`.
 - Mantenha as leituras de snapshots em `lib/opportunities/snapshot.ts`.
+- Use os registros com `factualVersion: 1` do índice atual. Trate `description` e `excerpt` como texto simples e mantenha o link para a fonte. Nunca recupere de versões anteriores a descrição original, a remuneração, dados pessoais ou vagas retiradas.
+
+Para pedir [correção ou remoção](https://openings.dev/copyright/), envie a URL ou o ID da vaga para [support@openings.dev](mailto:support@openings.dev). Evite incluir dados pessoais ou a descrição original em issues públicas.
 
 ## Configuração do ambiente de desenvolvimento
 
@@ -67,6 +70,7 @@ docs/                     arquivos Markdown localizados renderizados pela aplica
 3. Execute as verificações:
 
 ```bash
+npm test
 npm run lint
 npm run build
 ```

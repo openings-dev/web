@@ -1,6 +1,6 @@
 # Présentation d’openings.dev
 
-`openings.dev` rassemble des offres d’emploi tech partagées dans des communautés GitHub publiques afin de les rendre plus faciles à rechercher et à comparer. Chaque offre reste liée à sa source d’origine, où les candidats peuvent vérifier les informations actuelles et la marche à suivre.
+Openings indexe les postes ouverts publiés dans les issues publiques de communautés GitHub sélectionnées. Le résumé peut indiquer le poste, l’entreprise, le lieu, le mode de travail et les technologies. L’index exclut la description d’origine, la rémunération et les coordonnées personnelles.
 
 Le front-end utilise l’App Router de Next.js et produit des pages statiques. Il ne contient pas de copie locale des offres : il lit les fichiers JSON publics publiés par le dépôt distinct `openings-dev/data-pipeline`.
 
@@ -10,6 +10,7 @@ Le front-end utilise l’App Router de Next.js et produit des pages statiques. I
 - Filtre et trie les résultats par dépôt, région, pays, tag et compte auteur sur GitHub.
 - Génère des pages publiques pour les communautés et les comptes GitHub à l’origine des annonces indexées.
 - Affiche le détail d’une offre dans la recherche au moyen du paramètre `?job=<id>`.
+- Consultez `/jobs/<id>` pour voir le résumé et les liens vers les sources. Vérifiez l’issue d’origine avant de postuler.
 - Conserve pour chaque annonce le lien vers sa source et son dépôt GitHub.
 - Publie la documentation du projet et ses politiques à partir des fichiers Markdown du dépôt.
 
@@ -27,7 +28,7 @@ Le front-end utilise l’App Router de Next.js et produit des pages statiques. I
 - Pipeline et fichiers de données publics : `openings-dev/data-pipeline`.
 - Fichiers d’offres locaux dans le front-end : aucun.
 - Route API locale pour les offres : aucune.
-- Sources prises en charge : annonces issues de sources GitHub publiques configurées.
+- Openings indexe les issues publiques des dépôts GitHub approuvés du catalogue.
 
 ## Vue d’ensemble de l’architecture
 

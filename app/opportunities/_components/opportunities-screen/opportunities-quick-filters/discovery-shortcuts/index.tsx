@@ -33,7 +33,6 @@ export function DiscoveryShortcuts({
     { id: "react", slug: "react", label: "React", active: filters.technologies.includes("react"), action: () => onFieldChange("technologies", toggled(filters.technologies, "react")) },
     { id: "data-ai", slug: "data-ai", label: copy.dataAi, active: filters.areas.includes("data-ai"), action: () => onFieldChange("areas", toggled(filters.areas, "data-ai")) },
     { id: "devops", slug: "devops", label: "DevOps", active: filters.areas.includes("devops-sre"), action: () => onFieldChange("areas", toggled(filters.areas, "devops-sre")) },
-    { id: "with-salary", slug: "salary", label: copy.withSalary, active: filters.salaryOnly, action: () => onFieldChange("salaryOnly", !filters.salaryOnly) },
   ];
   const trackShortcut = (shortcut: typeof shortcuts[number]) => {
     trackProductEvent("Discovery Shortcut Opened", {

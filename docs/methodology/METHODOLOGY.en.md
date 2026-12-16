@@ -2,7 +2,7 @@
 
 ## Purpose and scope
 
-openings.dev makes public technology jobs from community-managed GitHub repositories easier to discover. It indexes and organizes public listings; it is not the employer, recruiter, or owner of those listings.
+Openings indexes open job listings from public GitHub issues in selected communities. It publishes a short summary of the role, employer, location, work model and technologies when available. Original descriptions, pay and personal contact details are excluded.
 
 ## Eligible sources
 
@@ -10,7 +10,7 @@ A source must be a public GitHub repository whose issues are intentionally used 
 
 ## Sync cadence and issue state
 
-The scheduled pipeline attempts to synchronize sources every three hours. Open issues become candidates for the public snapshot; closed issues are excluded on a later successful run. `/status` publishes the last successful synchronization, open-job count, latest community post, and a 30-day operational summary without raw provider errors. GitHub availability and rate limits can delay updates.
+The pipeline checks the sources every three hours. Closed, unavailable or suspended listings leave the public index after a successful check. Listings with no issue update for more than 90 days are hidden. GitHub outages and rate limits can delay changes. `/status` shows the last successful sync, listing counts, recent activity and a 30-day history.
 
 ## Geography
 
@@ -18,7 +18,7 @@ Source geography and job geography are separate. A community country describes t
 
 ## Taxonomy
 
-GitHub labels remain available as source tags, but not every label becomes an employment category. Curated rules map evidence into areas, technologies, seniority, employment types, work models, and languages. Operational labels such as moderation or publication state are excluded from the job taxonomy.
+The index uses a controlled vocabulary for specialties, technologies, seniority, employment types, work models and languages. Tags come from these categories. Free-form labels and moderation notes stay out of the index.
 
 ## Duplicate grouping
 
@@ -30,15 +30,15 @@ Age is calculated from the original publication time at snapshot generation. Lis
 
 ## Field provenance
 
-Location, salary, seniority, and work model are labeled `declared`, `inferred`, or `unknown`. `declared` means the source explicitly provided the fact; `inferred` means a deterministic parser derived it from listing evidence; `unknown` means the system did not find enough evidence. Deduplicated jobs keep the strongest available evidence while retaining all source links.
+For location, seniority and work model, `declared` means the source states the fact, `inferred` means it was derived from available evidence, and `unknown` means there is too little information.
 
-## Sponsored listings
+## Application links
 
-Sponsored jobs are accepted only through the dedicated structured source and are visibly marked as sponsored. They may appear before organic results, but are never presented as organic or silently mixed into the list. Sponsorship does not change the provenance rules or guarantee job quality, availability, or employer conduct.
+Openings can check a destination or follow a shortened link before publishing. An unclear result can put a listing on hold. A working link cannot confirm that the employer is accepting applications.
 
 ## Corrections and support
 
-Use the report action or email support@openings.dev to report a closed job, duplicate, wrong location, inappropriate content, source correction, or removal request. Reports create a support message; they do not automatically alter the public source. Corrections are reviewed against the original listing and applied in the catalog, parser, or source when appropriate.
+For [corrections or removal](https://openings.dev/copyright/), send the URL or listing ID to [support@openings.dev](mailto:support@openings.dev). Keep personal information and the original description out of public issues.
 
 ## Privacy and observability
 
@@ -46,4 +46,4 @@ Sentry receives sanitized technical failures with default personal-data collecti
 
 ## Limitations and authority
 
-Public data can be incomplete, outdated, inconsistent, or temporarily unavailable. Parsing, translation, salary interpretation, and duplicate grouping are deterministic but imperfect. openings.dev does not verify employers, employment terms, legal eligibility, or application outcomes. The original GitHub issue is authoritative for current details and application instructions; users should verify it before acting.
+The original GitHub issue is authoritative for details and application instructions. The index can contain errors or lag behind changes. Openings does not verify employers or guarantee an application outcome.

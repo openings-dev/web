@@ -1,12 +1,12 @@
 # Nutzungsbedingungen
 
-_Datum des Inkrafttretens: 17. August 2026_
+_16. Dezember 2026_
 
 Diese Bedingungen beschreiben den aktuellen Umfang und die aktuellen Voraussetzungen für die Nutzung von openings.dev.
 
 ## 1. Umfang des Dienstes
 
-openings.dev ist eine Such- und Entdeckungsoberfläche für Tech-Stellenanzeigen, die über unterstützte öffentliche GitHub-Communitys veröffentlicht werden. Jedes Ergebnis verlinkt auf seine ursprüngliche öffentliche Quelle.
+Openings indexiert Stellenangebote aus der Tech-Branche, die öffentliche GitHub-Communitys als Issues veröffentlichen. Jedes Ergebnis verweist auf den ursprünglichen Beitrag. Die Website, die App und die Social-Media-Kanäle können Zusammenfassungen mit den Eckdaten der Stelle anzeigen.
 
 Openings nimmt keine Bewerbungen entgegen, agiert weder als Personalvermittler noch als Arbeitgeber, überprüft keine Arbeitgeber und garantiert nicht, dass eine Stellenanzeige vollständig, korrekt, sicher oder noch offen ist. Prüfe die ursprüngliche Stellenanzeige, bevor du dich auf ihre Angaben verlässt oder einen nächsten Schritt unternimmst.
 
@@ -23,11 +23,13 @@ Du verpflichtest dich, Folgendes zu unterlassen:
 
 Stellenanzeigen, Repository-Details und GitHub-Kontoinformationen stammen aus öffentlichen Quellen. Openings stellt diese Informationen zur Auffindbarkeit bereit und bewahrt die Links zur Quelle. Die Aufnahme bedeutet keine Überprüfung, Billigung, Partnerschaft oder Zugehörigkeit.
 
-Rechte an Inhalten Dritter verbleiben bei ihren jeweiligen Rechteinhabern. Wenn du der Ansicht bist, dass indexierte Informationen unzutreffend sind oder entfernt werden sollten, nutze das [Formular für Inhaltskorrektur oder -entfernung](https://github.com/openings-dev/web/issues/new?template=content_correction.yml) oder schreibe an support@openings.dev.
+Die Rechte an Inhalten Dritter bleiben bei den jeweiligen Rechteinhabern. Für Korrekturen oder die Entfernung von Inhalten lies unsere [Hinweise zu Urheberrecht und Entfernung](https://openings.dev/copyright/) oder schreibe an support@openings.dev.
 
 ## 4. Statische Daten und Verfügbarkeit
 
 Die Website und ihre öffentlichen statischen Daten können sich ändern, verzögert sein, unvollständig werden oder nicht verfügbar sein. Die Abdeckung des Index ist auf unterstützte Quellen begrenzt und stellt kein vollständiges Verzeichnis aller Tech-Jobs dar. Funktionen, Dateiformate und der Umfang der Indexierung können sich ändern oder eingestellt werden.
+
+Bei der Synchronisierung blendet Openings Stellen aus, deren Issue geschlossen wurde oder seit 90 Tagen nicht mehr aktualisiert wurde. Es kann dauern, bis Änderungen auf allen Kanälen sichtbar sind. Bei manchen sozialen Netzwerken sind manuelle Schritte erforderlich.
 
 ## 5. Externe Dienste und Bewerbungen
 

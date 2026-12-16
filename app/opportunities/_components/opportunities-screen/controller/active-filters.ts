@@ -121,9 +121,6 @@ export function getActiveOpportunityFilters(
       resetValue: ALL_FILTER_VALUE,
     });
   }
-  if (filters.salaryOnly) {
-    items.push({ id: "salary", kind: "salary", label: "Salary", value: "true" });
-  }
   if (filters.savedOnly) {
     items.push({ id: "saved", kind: "saved", label: "Saved", value: "true" });
   }
@@ -213,9 +210,6 @@ export function removeActiveOpportunityFilter(
       return;
     case "freshness":
       onFieldChange("freshnessDays", ALL_FILTER_VALUE);
-      return;
-    case "salary":
-      onFieldChange("salaryOnly", false);
       return;
     case "saved":
       onFieldChange("savedOnly", false);

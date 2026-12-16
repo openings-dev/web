@@ -20,7 +20,7 @@ export default async function ReportsSocialImage(): Promise<ReturnType<typeof cr
     facts: latest ? [
       { label: "Open jobs", value: latest.totals.openOpportunities.toLocaleString("en-US") },
       { label: "Communities", value: latest.totals.communities.toLocaleString("en-US") },
-      { label: "Salary disclosed", value: `${latest.salaryDisclosure.percentage}%` },
+      { label: "Countries", value: latest.totals.countries.toLocaleString("en-US") },
     ] : [],
     actionLabel: "Read the reports",
   });

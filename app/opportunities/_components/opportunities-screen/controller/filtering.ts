@@ -41,7 +41,6 @@ export function getFilteredOpportunities(
           : filters.technologies.some((value) => taxonomy?.technologies.includes(value)));
       const matchesFreshness = filters.freshnessDays === "all" ||
         (opportunity.freshness?.ageDays ?? Number.POSITIVE_INFINITY) <= Number(filters.freshnessDays);
-      const matchesSalary = !filters.salaryOnly || Boolean(opportunity.salary);
       const matchesSaved = !filters.savedOnly || Boolean(local.savedIds?.has(opportunity.id));
       const matchesNew = !filters.newOnly || Boolean(local.previousVisitAt &&
         !local.viewedIds?.has(opportunity.id) &&
@@ -55,7 +54,6 @@ export function getFilteredOpportunities(
         matchesStructured &&
         matchesTechnologies &&
         matchesFreshness &&
-        matchesSalary &&
         matchesSaved &&
         matchesNew
       );

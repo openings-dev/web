@@ -28,6 +28,7 @@ import {
   type StaticOpportunityPageLookup,
 } from "./static-artifact-validation";
 import { fetchStaticJson } from "./fetch-static-json";
+import { publicOpportunity } from "./public-opportunity";
 import { uniqueOpportunityIds } from "./index-operations";
 import {
   createStaticArtifactViewToken,
@@ -501,8 +502,8 @@ export async function loadOpportunityItems(
         `Invalid static opportunity page at ${lookup.pageLookup[id]}: missing ${id}`,
       );
     }
-    return item;
-  });
+    return publicOpportunity(item);
+  }).filter((item) => item !== null);
 }
 
 export async function loadOpportunityById(id: string) {
@@ -528,5 +529,5 @@ export async function loadOpportunityById(id: string) {
       `Invalid static opportunity bucket at ${path}: missing ${canonicalId}`,
     );
   }
-  return item;
+  return publicOpportunity(item);
 }

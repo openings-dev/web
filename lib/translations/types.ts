@@ -231,7 +231,6 @@ export interface TranslationMessages {
       remote: string;
       internship: string;
       dataAi: string;
-      withSalary: string;
       lastDays: string;
       saved: string;
       newSinceVisit: string;
@@ -242,7 +241,6 @@ export interface TranslationMessages {
       clear: string;
       selectMore: string;
       location: string;
-      salary: string;
       stack: string;
       level: string;
       date: string;
@@ -335,7 +333,6 @@ export interface TranslationMessages {
       sortOldest: string;
       sortRelevance: string;
       sortUpdated: string;
-      sortSalary: string;
     };
     toolbar: {
       opportunitiesCount: string;
@@ -347,7 +344,6 @@ export interface TranslationMessages {
       sortOldest: string;
       sortRelevance: string;
       sortUpdated: string;
-      sortSalary: string;
       shareDiscovery: string;
       shareShared: string;
       shareCopied: string;
@@ -396,12 +392,6 @@ export interface TranslationMessages {
       shareShared: string;
       shareCopied: string;
       shareFailed: string;
-      salaryFrom: string;
-      salaryUpTo: string;
-      salaryRange: string;
-      salaryPeriodMonth: string;
-      salaryPeriodYear: string;
-      salaryPeriodHour: string;
       moreTag: string;
       moreTags: string;
       save: string;
@@ -413,6 +403,7 @@ export interface TranslationMessages {
       sourcesCount: string;
       reportProblem: string;
       reportProblemPrompt: string;
+      requestRemoval: string;
       reportCategories: {
         closed: string;
         duplicate: string;
@@ -427,12 +418,12 @@ export interface TranslationMessages {
         verificationUnavailable: string;
         published: string;
         sources: string;
+        licenses: string;
         originalAuthority: string;
         staleWarning: string;
         incompleteWarning: string;
         fields: {
           location: string;
-          salary: string;
           seniority: string;
           workModel: string;
         };
@@ -546,8 +537,6 @@ export interface TranslationMessages {
     topCountries: string;
     topTechnologies: string;
     workModels: string;
-    salaryDisclosure: string;
-    salaryDescription: string;
     methodologyTitle: string;
     methodologyDescription: string;
     methodologyLink: string;
@@ -648,6 +637,7 @@ export interface TranslationMessages {
     privacy: DocumentMessages;
     terms: DocumentMessages;
     methodology: DocumentMessages;
+    copyright: DocumentMessages;
   };
   designSystem: {
     eyebrow: string;

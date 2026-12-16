@@ -2,7 +2,7 @@
 
 ## Zweck und Umfang
 
-openings.dev macht öffentliche Tech-Stellen aus von Communities gepflegten GitHub-Repositories leichter auffindbar. Der Dienst indexiert und ordnet öffentliche Ausschreibungen; er ist weder Arbeitgeber noch Vermittler oder Eigentümer der Stellen.
+Openings indexiert offene Stellen aus öffentlichen Issues ausgewählter GitHub-Communities. Die Zusammenfassung kann Position, Unternehmen, Arbeitsort, Arbeitsmodell und Technologien enthalten. Die ursprüngliche Beschreibung, Vergütung und persönliche Kontaktdaten bleiben außerhalb des Index.
 
 ## Geeignete Quellen
 
@@ -10,7 +10,7 @@ Eine Quelle muss ein öffentliches Repository sein, dessen Issues bewusst für S
 
 ## Synchronisierungsrhythmus und Issue-Status
 
-Die geplante Pipeline versucht alle drei Stunden zu synchronisieren. Offene Issues werden Kandidaten für den Snapshot; geschlossene werden nach einem erfolgreichen Lauf entfernt. `/status` veröffentlicht letzte erfolgreiche Synchronisierung, offene Stellen, letzten Beitrag und eine 30-Tage-Zusammenfassung ohne rohe Fehler. GitHub-Verfügbarkeit und Limits können Aktualisierungen verzögern.
+Die Quellen werden alle drei Stunden geprüft. Geschlossene, nicht mehr verfügbare und ausgesetzte Stellen werden nach der Prüfung aus dem öffentlichen Index entfernt. Bleibt ein Issue länger als 90 Tage unverändert, wird die Stelle ausgeblendet. GitHub-Ausfälle und Zugriffslimits können die Aktualisierung verzögern. `/status` zeigt die letzte erfolgreiche Synchronisierung, die Anzahl der Stellen, aktuelle Aktivitäten und den Verlauf der letzten 30 Tage.
 
 ## Geografie
 
@@ -18,7 +18,7 @@ Quellen- und Jobgeografie sind getrennt. Das Land der Community belegt nicht den
 
 ## Taxonomie
 
-GitHub-Labels bleiben Quell-Tags, werden aber nicht pauschal Jobkategorien. Kuratierte Regeln ordnen Bereiche, Technologien, Erfahrungsniveau, Beschäftigungsart, Arbeitsmodell und Sprachen zu. Operative Moderations- oder Status-Labels sind ausgeschlossen.
+Tags stammen aus einem festgelegten Vokabular für Fachgebiete, Technologien, Erfahrung, Beschäftigungsarten, Arbeitsmodelle und Sprachen. Freie Labels und Moderationsvermerke bleiben außerhalb des Index.
 
 ## Gruppierung von Duplikaten
 
@@ -30,15 +30,15 @@ Das Alter wird aus der ursprünglichen Veröffentlichung beim Snapshot berechnet
 
 ## Feldherkunft
 
-Standort, Gehalt, Erfahrungsniveau und Arbeitsmodell heißen `declared`, `inferred` oder `unknown`. `declared` steht explizit in der Quelle; `inferred` wurde deterministisch abgeleitet; `unknown` bedeutet unzureichende Belege. Gruppierte Stellen behalten den stärksten Beleg und alle Links.
+Bei Arbeitsort, Erfahrung und Arbeitsmodell steht `declared` für eine ausdrückliche Angabe in der Quelle, `inferred` für eine abgeleitete Angabe und `unknown` für unzureichende Informationen.
 
-## Gesponserte Stellen
+## Bewerbungslinks
 
-Gesponserte Stellen kommen nur aus der dafür vorgesehenen strukturierten Quelle und sind klar gekennzeichnet. Sie können vor organischen Ergebnissen stehen, werden aber nie als organisch dargestellt oder still beigemischt. Sponsoring garantiert weder Qualität noch Verfügbarkeit oder Verhalten.
+Openings kann vor der Veröffentlichung das Ziel eines Bewerbungslinks prüfen und Kurzlinks folgen. Ein unklares Ergebnis kann die Anzeige vorübergehend ausblenden. Auch wenn der Link funktioniert, kann die Bewerbungsfrist bereits abgelaufen sein.
 
 ## Korrekturen und Support
 
-Melde geschlossene oder doppelte Stellen, falsche Orte, unangemessene Inhalte, Korrekturen oder Entfernungen über die Meldefunktion oder support@openings.dev. Die Meldung erzeugt eine Support-Nachricht und ändert die Quelle nicht automatisch. Vor Korrekturen an Katalog, Parser oder Quelle prüfen wir das Original.
+Für eine [Korrektur oder Entfernung](https://openings.dev/copyright/) sende die URL oder Stellen-ID an [support@openings.dev](mailto:support@openings.dev). Lass persönliche Daten und den ursprünglichen Anzeigentext in öffentlichen Issues weg.
 
 ## Datenschutz und Beobachtbarkeit
 
@@ -46,4 +46,4 @@ Sentry erhält bereinigte technische Fehler ohne standardmäßige Personendaten,
 
 ## Grenzen und Autorität
 
-Öffentliche Daten können unvollständig, alt, widersprüchlich oder nicht verfügbar sein. Parsing, Übersetzung, Gehaltsdeutung und Gruppierung sind deterministisch, aber unvollkommen. openings.dev prüft weder Arbeitgeber, Bedingungen, Berechtigung noch Ergebnisse. Das ursprüngliche GitHub-Issue ist maßgeblich für aktuelle Details und Bewerbungsanweisungen; prüfe es vor Entscheidungen.
+Maßgeblich für Details und Bewerbungen ist das ursprüngliche GitHub-Issue. Der Index kann Fehler enthalten oder veraltet sein. Openings überprüft Arbeitgeber nicht und garantiert keinen Bewerbungserfolg.

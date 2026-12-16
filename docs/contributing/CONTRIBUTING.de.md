@@ -27,6 +27,9 @@ Nutze [`openings-dev/data-pipeline`](https://github.com/openings-dev/data-pipeli
 - Belasse die Konstruktion der Rohdaten-URLs in `lib/opportunities/static-api.ts`.
 - Belasse Lesezugriffe auf die statische API in `lib/opportunities/api.ts`.
 - Belasse Lesezugriffe auf Snapshots in `lib/opportunities/snapshot.ts`.
+- Verwende Einträge mit `factualVersion: 1` aus dem aktuellen Index. Zeige `description` und `excerpt` als Klartext mit Link zur Quelle an. Stelle ursprüngliche Texte, Gehaltsangaben, persönliche Daten oder entfernte Stellen nicht aus alten Versionen wieder her.
+
+Für eine [Korrektur oder Entfernung](https://openings.dev/copyright/) sende die URL oder Stellen-ID an [support@openings.dev](mailto:support@openings.dev). Lass persönliche Daten und den ursprünglichen Anzeigentext in öffentlichen Issues weg.
 
 ## Entwicklungsumgebung
 
@@ -67,6 +70,7 @@ docs/                     lokalisierte Markdown-Dateien, die die Anwendung darst
 3. Führe die Prüfungen aus:
 
 ```bash
+npm test
 npm run lint
 npm run build
 ```

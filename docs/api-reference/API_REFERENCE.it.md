@@ -20,6 +20,10 @@ api/page-lookup.json
 api/pages/page-0001.json
 api/jobs/<bucket>.json
 api/job-ids.json
+api/aliases.json
+api/visibility.json
+api/source-licenses.json
+api/status.json
 api/facet-index.json
 api/search-index.json
 index.json
@@ -99,7 +103,9 @@ if (!detailsResponse.ok) {
 }
 
 const details = await detailsResponse.json();
-const opportunity = details.items[id];
+const item = details.items[id];
+const opportunity = item?.issueState === "open" &&
+  item.factualVersion === 1 && !item.publicationHold ? item : null;
 ```
 
 ## Catalogo dei repository
@@ -112,6 +118,10 @@ https://raw.githubusercontent.com/openings-dev/data-pipeline/main/src/modules/ca
 
 ## Note sul contratto
 
+`api/job-ids.json` elenca le offerte attive. `api/aliases.json` collega gli ID duplicati all’ID principale. I file per repository possono contenere dati minimi di controllo delle issue chiuse o sospese. Ignora i record con `publicationHold: true` o `issueState` diverso da `open`.
+
+Usa i record `factualVersion: 1` dell’indice corrente. Mostra `description` ed `excerpt` come testo semplice con il link alla fonte. Non recuperare la descrizione originale, la retribuzione, i recapiti personali o le offerte ritirate da versioni precedenti.
+
 - I file vengono generati da fonti pubbliche delle comunità GitHub.
 - Il front-end non usa dati JSON locali o contenuti di esempio come sostituti quando una richiesta non riesce.
 - I file sono risorse statiche memorizzabili nella cache. Usa `dataHash` per identificare un cambiamento nei contenuti.
@@ -120,6 +130,6 @@ https://raw.githubusercontent.com/openings-dev/data-pipeline/main/src/modules/ca
 
 ## Supporto
 
-Per fare una domanda sui file o proporre una modifica al contratto, apri una segnalazione tramite:
+Per domande sul contratto dei dati, scrivi a [support@openings.dev](mailto:support@openings.dev).
 
-- [Moduli di segnalazione di openings.dev](https://github.com/openings-dev/web/issues/new/choose)
+Per richiedere una [correzione o rimozione](https://openings.dev/copyright/), invia l’URL o l’ID dell’offerta a [support@openings.dev](mailto:support@openings.dev). Evita di condividere dati personali o la descrizione originale nelle issue pubbliche.

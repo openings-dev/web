@@ -16,7 +16,6 @@ export interface OpportunityServerFilters {
   employmentTypes: string[];
   languages: string[];
   freshnessDays: string;
-  salaryOnly: boolean;
   includedIds: string[];
   includedIdsActive: boolean;
   excludedIds: string[];
@@ -38,8 +37,7 @@ export type OpportunityDimensionKey =
   | "seniority"
   | "employmentTypes"
   | "languages"
-  | "freshness"
-  | "salaryDisclosed";
+  | "freshness";
 
 
 export type OpportunityFacetIndexDimensions = Record<

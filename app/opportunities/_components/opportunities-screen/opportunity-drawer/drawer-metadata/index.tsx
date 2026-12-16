@@ -1,4 +1,4 @@
-import { Building2, CalendarDays, MapPin, Wallet } from "lucide-react";
+import { Building2, CalendarDays, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
   classifyOpportunityTags,
@@ -12,7 +12,6 @@ interface DrawerMetadataProps {
   updatedAt?: string;
   country?: string;
   companyName?: string;
-  salaryLabel?: string;
   tags?: string[];
   locale: string;
 }
@@ -22,12 +21,11 @@ export function DrawerMetadata({
   updatedAt,
   country,
   companyName,
-  salaryLabel,
   tags = [],
   locale,
 }: DrawerMetadataProps): React.ReactNode {
   const { workModel } = classifyOpportunityTags(tags);
-  const isPrimary = Boolean(salaryLabel || country || workModel.length > 0);
+  const isPrimary = Boolean(country || workModel.length > 0);
 
   return (
     <div
@@ -36,12 +34,6 @@ export function DrawerMetadata({
         !isPrimary && "border-t border-line pt-5",
       )}
     >
-      {salaryLabel ? (
-        <p className="flex items-center gap-2 font-semibold text-foreground">
-          <Wallet className="size-4 text-positive-foreground" aria-hidden="true" />
-          {salaryLabel}
-        </p>
-      ) : null}
       {workModel.map((tag) => (
         <Badge
           key={`${tag.canonicalValue}-${tag.value}`}

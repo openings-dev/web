@@ -23,7 +23,6 @@ Use [`openings-dev/data-pipeline`](https://github.com/openings-dev/data-pipeline
 
 - Browse [`good first issue`](https://github.com/openings-dev/web/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) tasks for focused changes with a defined outcome.
 - Open a [Source repository request](https://github.com/openings-dev/web/issues/new?template=source_repository.yml) when a public GitHub community regularly publishes job listings.
-- Use the [content correction form](https://github.com/openings-dev/web/issues/new?template=content_correction.yml) for inaccurate or removable indexed content.
 - Start in [GitHub Discussions](https://github.com/openings-dev/web/discussions) when the idea still needs exploration.
 - Review the [public roadmap](https://github.com/openings-dev/web/blob/main/docs/ROADMAP.md) for the current direction.
 
@@ -35,6 +34,9 @@ Use [`openings-dev/data-pipeline`](https://github.com/openings-dev/data-pipeline
 - Keep raw data URL construction in `lib/opportunities/static-api.ts`.
 - Keep static API reads in `lib/opportunities/api.ts`.
 - Keep snapshot reads in `lib/opportunities/snapshot.ts`.
+- Use `factualVersion: 1` records from the current job index. Treat `description` and `excerpt` as plain text and link to the source. Never restore original text, pay, personal details or withdrawn listings from an earlier version.
+
+For [corrections or removal](https://openings.dev/copyright/), send the URL or listing ID to [support@openings.dev](mailto:support@openings.dev). Keep personal information and the original description out of public issues.
 
 ## Development Setup
 
@@ -75,6 +77,7 @@ docs/                     localized markdown rendered by the app
 3. Run checks:
 
 ```bash
+npm test
 npm run lint
 npm run build
 ```

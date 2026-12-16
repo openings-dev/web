@@ -48,4 +48,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# Publish only the new localized removal guide.
+!/docs/
+/docs/*
+!/docs/copyright/
+!/docs/copyright/*.md
 /docs/superpowers/

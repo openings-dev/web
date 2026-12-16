@@ -6,12 +6,10 @@ import { useI18n } from "@/components/providers/i18n-provider/use-i18n";
 import { Button } from "@/components/ui/button";
 import { Wordmark } from "@/components/brand/wordmark";
 import { WordmarkSize } from "@/components/brand/wordmark/types";
-import { formatSalary } from "@/app/opportunities/_components/opportunities-screen/shared/format-salary";
 import { DrawerAction } from "@/app/opportunities/_components/opportunities-screen/opportunity-drawer/drawer-action";
 import { DrawerIdentities } from "@/app/opportunities/_components/opportunities-screen/opportunity-drawer/drawer-identities";
 import { DrawerMetadata } from "@/app/opportunities/_components/opportunities-screen/opportunity-drawer/drawer-metadata";
 import { DrawerTags } from "@/app/opportunities/_components/opportunities-screen/opportunity-drawer/drawer-tags";
-import { OpportunityMarkdown } from "@/app/opportunities/_components/opportunities-screen/opportunity-drawer/opportunity-markdown";
 import { formatTemplate } from "@/lib/utils/format-template";
 import { buildOpportunityReportMailto } from "@/lib/opportunities/report-problem";
 import { readCandidateState, updateCandidateState } from "@/lib/opportunities/local-candidate-state";
@@ -126,14 +124,6 @@ export function OpportunityDetails({
     timeZone: "UTC",
     timeZoneName: "short",
   });
-  const salaryLabel = formatSalary(item.salary, locale, {
-    month: copy.salaryPeriodMonth,
-    year: copy.salaryPeriodYear,
-    hour: copy.salaryPeriodHour,
-    from: copy.salaryFrom,
-    upTo: copy.salaryUpTo,
-    range: copy.salaryRange,
-  });
   const postedAt = formatTemplate(copy.postedAt, {
     date: dateFormatter.format(new Date(item.createdAt)),
   });
@@ -141,7 +131,7 @@ export function OpportunityDetails({
     date: dateFormatter.format(new Date(item.updatedAt)),
   });
   const reportUrl = buildOpportunityReportMailto({
-    title: `${copy.reportProblem}: ${item.title}`,
+    title: `${copy.reportProblem} (${item.id})`,
     canonicalUrl: shareUrl,
     primarySourceUrl: item.url,
     prompt: copy.reportProblemPrompt,
@@ -150,6 +140,7 @@ export function OpportunityDetails({
       copy.reportCategories.duplicate,
       copy.reportCategories.location,
       copy.reportCategories.content,
+      copy.requestRemoval,
     ],
   });
   const sourceList = (item.sources?.length ?? 0) > 1 ? (
@@ -249,16 +240,19 @@ export function OpportunityDetails({
             <div className="mt-6 border-y border-line py-4">
               <DrawerMetadata
                 country={item.jobLocation?.displayText}
-                salaryLabel={salaryLabel}
                 tags={item.tags}
                 locale={locale}
               />
             </div>
             <div className="mt-8 max-w-[74ch]">
-              <OpportunityMarkdown
-                body={item.description}
-                emptyDescription={copy.noDescription}
-              />
+              <p className="text-[0.9375rem] leading-7 text-muted-foreground [overflow-wrap:anywhere]">
+                {item.description || copy.noDescription}
+              </p>
+              {!specimenMode ? (
+                <a href={reportUrl} className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-primary-deep underline-offset-4 hover:underline">
+                  {copy.requestRemoval}
+                </a>
+              ) : null}
             </div>
             <DataConfidence
               item={item}

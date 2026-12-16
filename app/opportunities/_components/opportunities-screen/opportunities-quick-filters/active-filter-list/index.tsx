@@ -37,7 +37,6 @@ const FILTER_TONES = {
   employment: "neutral",
   language: "neutral",
   freshness: "positive",
-  salary: "positive",
   saved: "primary",
   new: "primary",
 } as const satisfies Record<

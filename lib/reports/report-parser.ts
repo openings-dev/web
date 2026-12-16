@@ -47,9 +47,6 @@ function rankings(value: unknown, labelKey: string): MonthlyReportRanking[] {
 export function parseMonthlyReport(value: unknown): MonthlyReport {
   const source = record(value, "monthly report");
   const snapshot = record(source.snapshot, "report snapshot");
-  const salary = record(source.salaryDisclosure, "salary disclosure");
-  const percentage = Number(salary.percentage);
-  if (!Number.isFinite(percentage) || percentage < 0 || percentage > 100) throw new Error("Invalid salary percentage");
   return {
     schemaVersion: count(source.schemaVersion, "schema version"),
     methodologyVersion: count(source.methodologyVersion, "methodology version"),
@@ -60,11 +57,6 @@ export function parseMonthlyReport(value: unknown): MonthlyReport {
     topCountries: rankings(source.topCountries, "country"),
     topTechnologies: rankings(source.topTechnologies, "technology"),
     workModels: rankings(source.workModels, "model"),
-    salaryDisclosure: {
-      disclosed: count(salary.disclosed, "disclosed salaries"),
-      undisclosed: count(salary.undisclosed, "undisclosed salaries"),
-      percentage,
-    },
   };
 }
 

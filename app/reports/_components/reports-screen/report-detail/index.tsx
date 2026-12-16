@@ -14,7 +14,6 @@ interface ReportDetailProps {
 
 export function ReportDetail({ report, locale, copy }: ReportDetailProps): React.ReactNode {
   const number = (value: number) => value.toLocaleString(locale);
-  const totalSalary = report.salaryDisclosure.disclosed + report.salaryDisclosure.undisclosed;
   const generatedAt = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeStyle: "short" }).format(new Date(report.generatedAt));
 
   return (
@@ -38,22 +37,17 @@ export function ReportDetail({ report, locale, copy }: ReportDetailProps): React
         <RankingTable title={copy.topTechnologies} items={report.topTechnologies} locale={locale} valueLabel={copy.openJobs} />
       </div>
 
-      <div className="mt-14 grid gap-6 lg:grid-cols-[1.25fr_0.75fr]">
+      <div className="mt-14">
         <section className="rounded-panel border border-line bg-paper p-6 sm:p-8" aria-labelledby="work-models-title">
           <h2 id="work-models-title" className="font-display text-2xl font-semibold">{copy.workModels}</h2>
           <div className="mt-6 space-y-5">
             {report.workModels.map((item) => (
               <div key={item.label}>
                 <div className="flex justify-between gap-4 text-sm"><span className="font-medium">{item.label}</span><span className="font-mono">{number(item.openOpportunities)}</span></div>
-                <div className="mt-2 h-2 overflow-hidden rounded-pill bg-surface-muted"><div className="h-full rounded-pill bg-primary" style={{ width: `${Math.min(100, (item.openOpportunities / report.totals.openOpportunities) * 100)}%` }} /></div>
+                <div className="mt-2 h-2 overflow-hidden rounded-pill bg-surface-muted"><div className="h-full rounded-pill bg-primary" style={{ width: `${Math.min(100, (item.openOpportunities / Math.max(1, report.totals.openOpportunities)) * 100)}%` }} /></div>
               </div>
             ))}
           </div>
-        </section>
-        <section className="rounded-panel border border-fresh-line bg-fresh-mint p-6 sm:p-8" aria-labelledby="salary-title">
-          <p className="font-mono text-5xl font-semibold tracking-tight">{report.salaryDisclosure.percentage.toLocaleString(locale)}%</p>
-          <h2 id="salary-title" className="font-display mt-4 text-2xl font-semibold">{copy.salaryDisclosure}</h2>
-          <p className="mt-3 text-sm leading-6 text-muted-foreground">{copy.salaryDescription.replace("{percentage}", report.salaryDisclosure.percentage.toLocaleString(locale)).replace("{disclosed}", number(report.salaryDisclosure.disclosed)).replace("{total}", number(totalSalary))}</p>
         </section>
       </div>
 

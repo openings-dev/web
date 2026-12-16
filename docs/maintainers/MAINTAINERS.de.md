@@ -39,6 +39,4 @@ Die Seite macht die Anzeigen durchsuchbar, filterbar und teilbar. Prüfe aktuell
 
 ## Korrektur oder Entfernung
 
-Wenn eine Seite korrigiert oder entfernt werden soll, nutze das öffentliche Formular. Nenne dort die betroffene URL und die gewünschte Änderung. Falls die Anfrage nicht öffentlich sein soll, schreibe an `support@openings.dev`:
-
-- [Formular für Korrektur oder Entfernung](https://github.com/openings-dev/web/issues/new?template=content_correction.yml)
+Für eine [Korrektur oder Entfernung](https://openings.dev/copyright/) sende die URL oder Stellen-ID an [support@openings.dev](mailto:support@openings.dev). Lass persönliche Daten und den ursprünglichen Anzeigentext in öffentlichen Issues weg.

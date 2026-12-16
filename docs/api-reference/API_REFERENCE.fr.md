@@ -25,6 +25,10 @@ api/page-lookup.json
 api/pages/page-0001.json
 api/jobs/<bucket>.json
 api/job-ids.json
+api/aliases.json
+api/visibility.json
+api/source-licenses.json
+api/status.json
 api/facet-index.json
 api/search-index.json
 index.json
@@ -97,7 +101,9 @@ const firstPage = await readJson(manifest.pages[0].file);
 const id = firstId;
 const bucket = id.replace(/^gh_/, "").slice(0, 2);
 const details = await readJson(`api/jobs/${bucket}.json`);
-const opportunity = details.items[id];
+const item = details.items[id];
+const opportunity = item?.issueState === "open" &&
+  item.factualVersion === 1 && !item.publicationHold ? item : null;
 ```
 
 ## Catalogue des dépôts
@@ -110,6 +116,10 @@ https://raw.githubusercontent.com/openings-dev/data-pipeline/main/src/modules/ca
 
 ## Règles d’utilisation du contrat
 
+`api/job-ids.json` répertorie les offres actives. `api/aliases.json` associe les doublons à l’identifiant principal. Les fichiers par dépôt peuvent contenir des données de suivi minimales pour les issues closes ou suspendues. Ignorez les enregistrements avec `publicationHold: true` ou dont `issueState` diffère de `open`.
+
+Utilisez les enregistrements `factualVersion: 1` de l’index courant. Affichez `description` et `excerpt` en texte brut avec un lien vers la source. Ne rétablissez pas la description originale, la rémunération, les coordonnées personnelles ni les offres retirées à partir d’une version précédente.
+
 - Traitez les fichiers comme des ressources statiques pouvant être mises en cache.
 - Utilisez `dataHash` pour savoir si le contenu a changé et `generatedAt` pour connaître l’heure de génération.
 - Ne déduisez pas de `generatedAt` qu’une offre est encore disponible.
@@ -118,6 +128,6 @@ https://raw.githubusercontent.com/openings-dev/data-pipeline/main/src/modules/ca
 
 ## Assistance
 
-Pour poser une question sur les fichiers ou proposer une évolution du contrat, ouvrez un ticket :
+Pour toute question sur le contrat de données, écrivez à [support@openings.dev](mailto:support@openings.dev).
 
-- [Formulaires de signalement d’openings.dev](https://github.com/openings-dev/web/issues/new/choose)
+Pour demander une [correction ou un retrait](https://openings.dev/copyright/), envoyez l’URL ou l’identifiant de l’offre à [support@openings.dev](mailto:support@openings.dev). Évitez de publier des données personnelles ou la description d’origine dans une issue publique.

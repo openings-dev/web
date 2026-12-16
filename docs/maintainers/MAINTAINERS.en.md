@@ -39,8 +39,4 @@ The page makes those listings easier to search, filter, and share. Each result s
 
 ## Corrections or removal
 
-To request a correction or removal, use the dedicated public form. For a request that should not be public, email `support@openings.dev`.
-
-```txt
-https://github.com/openings-dev/web/issues/new?template=content_correction.yml
-```
+For [corrections or removal](https://openings.dev/copyright/), send the URL or listing ID to [support@openings.dev](mailto:support@openings.dev). Keep personal information and the original description out of public issues.

@@ -1,6 +1,5 @@
 import {
   OpportunityIssueState,
-  OpportunitySalaryPeriod,
   OpportunitySourceType,
 } from "./enums";
 import type {
@@ -17,7 +16,6 @@ import type {
   OpportunityItem,
   OpportunityLocation,
   OpportunityPerson,
-  OpportunitySalary,
   OpportunitySource,
   OpportunityTaxonomy,
 } from "./types";
@@ -46,7 +44,6 @@ type UnknownRecord = Record<string, unknown>;
 type ArtifactValidator<T extends object> = (value: unknown) => value is T;
 
 const STATIC_OPPORTUNITY_SCHEMA_VERSION = 6;
-const ISO_CURRENCY_PATTERN = /^[A-Za-z]{3}$/;
 const DATA_HASH_PATTERN = /^[a-f\d]{64}$/i;
 
 const MANIFEST_CACHE = new WeakMap<object, StaticManifest>();
@@ -160,8 +157,7 @@ function isOpportunityFilterFacets(
     isCountRecord(value.seniority) &&
     isCountRecord(value.employmentTypes) &&
     isCountRecord(value.languages) &&
-    isCountRecord(value.freshness) &&
-    isCountRecord(value.salaryDisclosed);
+    isCountRecord(value.freshness);
 }
 
 function isOpportunityFacetIndexDimensions(
@@ -182,8 +178,7 @@ function isOpportunityFacetIndexDimensions(
     isIdentifierArrayRecord(value.seniority) &&
     isIdentifierArrayRecord(value.employmentTypes) &&
     isIdentifierArrayRecord(value.languages) &&
-    isIdentifierArrayRecord(value.freshness) &&
-    isIdentifierArrayRecord(value.salaryDisclosed);
+    isIdentifierArrayRecord(value.freshness);
 }
 
 function isOpportunityPerson(value: unknown): value is OpportunityPerson {
@@ -205,27 +200,6 @@ function isOpportunityCommunity(
     isEmptyOrHttpUrl(value.avatarUrl) &&
     isNonEmptyString(value.repository) &&
     isHttpUrl(value.url);
-}
-
-function isOpportunitySalary(value: unknown): value is OpportunitySalary {
-  if (!isRecord(value)) return false;
-
-  const hasMin = value.min !== undefined;
-  const hasMax = value.max !== undefined;
-  const validMin = !hasMin || (isFiniteNumber(value.min) && value.min >= 0);
-  const validMax = !hasMax || (isFiniteNumber(value.max) && value.max >= 0);
-  const orderedRange = !hasMin || !hasMax ||
-    (isFiniteNumber(value.min) && isFiniteNumber(value.max) && value.min <= value.max);
-
-  return isString(value.currency) &&
-    ISO_CURRENCY_PATTERN.test(value.currency) &&
-    (hasMin || hasMax) &&
-    validMin &&
-    validMax &&
-    orderedRange &&
-    (value.period === OpportunitySalaryPeriod.Month ||
-      value.period === OpportunitySalaryPeriod.Year ||
-      value.period === OpportunitySalaryPeriod.Hour);
 }
 
 function isOpportunityLocation(value: unknown): value is OpportunityLocation {
@@ -257,7 +231,7 @@ function isOpportunityDataProvenance(
 ): value is OpportunityDataProvenance {
   if (!isRecord(value)) return false;
   const states = new Set(["declared", "inferred", "unknown"]);
-  return ["location", "salary", "seniority", "workModel"]
+  return ["location", "seniority", "workModel"]
     .every((key) => states.has(String(value[key])));
 }
 
@@ -274,6 +248,12 @@ function isOpportunityItem(value: unknown): value is OpportunityItem {
 
   return isNonEmptyString(value.id) &&
     isOptionalString(value.sourceId) &&
+    (value.contentLicenses === undefined || (Array.isArray(value.contentLicenses) &&
+      value.contentLicenses.every((license) => isRecord(license) &&
+        isNonEmptyString(license.repository) && isNonEmptyString(license.spdx) &&
+        isHttpUrl(license.licenseUrl) && isNonEmptyString(license.notice)))) &&
+    (value.factualVersion === undefined || isPositiveInteger(value.factualVersion)) &&
+    (value.publicationHold === undefined || typeof value.publicationHold === "boolean") &&
     isNonEmptyString(value.title) &&
     isString(value.description) &&
     isString(value.excerpt) &&
@@ -298,7 +278,6 @@ function isOpportunityItem(value: unknown): value is OpportunityItem {
     isOpportunityPerson(value.author) &&
     isOpportunityCommunity(value.community) &&
     isOptionalString(value.companyName) &&
-    (value.salary === undefined || isOpportunitySalary(value.salary)) &&
     isTimestamp(value.createdAt) &&
     isTimestamp(value.updatedAt) &&
     isHttpUrl(value.url) &&

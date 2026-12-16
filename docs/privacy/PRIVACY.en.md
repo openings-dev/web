@@ -1,12 +1,12 @@
 # Privacy Policy
 
-_Effective date: December 9, 2026_
+_December 16, 2026_
 
 Openings makes public technology job listings easier to find. This policy applies to the Openings website and mobile application and explains what information they display, what they save on your device, and when they connect to external services.
 
 ## 1. Public data displayed by Openings
 
-Openings reads public data published by the `openings-dev/data-pipeline` repository. A listing can include its title, description, excerpt, tags, job location, salary information, dates, source URL, repository, and community identity.
+Openings processes public GitHub issues to identify the role, company, technologies, seniority, location, work arrangement and contract type. The public index also includes dates, community details and links to the source. Summaries draw on these facts and omit the original description, compensation and personal contact details in the listing.
 
 Openings also displays public GitHub account information attached to a listing, including the author’s name, handle, and avatar URL. Openings derives the GitHub profile link from the public handle. Author profile pages are generated from these public listing records. They do not indicate that Openings has verified, represents, or is affiliated with the person, organization, or employer shown.
 
@@ -42,13 +42,17 @@ Openings uses the public records above to provide search, filters, community pag
 
 ## 6. Questions, corrections, and removal requests
 
-If public information is inaccurate or should be removed from the index, use the [content correction or removal form](https://github.com/openings-dev/web/issues/new?template=content_correction.yml) or email support@openings.dev. Include the affected Openings URL and original source URL so contributors can investigate.
+To request a correction or removal, email support@openings.dev. Include the listing or post URL and, if available, the original source URL. See our [copyright and removal policy](https://openings.dev/copyright/).
 
-Information you choose to send through email or GitHub is handled by that channel so contributors can respond to your request. Do not include sensitive personal information that is not necessary for the request.
+We use your message and email address to review your request and respond. Please leave out unnecessary documents and personal information.
 
 ## 7. Data changes and retention
 
-Job and author information changes when its public source and the published Openings data change. Theme and language preferences remain in your browser until you change them or clear local storage.
+To locate social posts and track removals, we may keep job, source and post IDs, public links, dates, removal status and content fingerprints. Some of these records are in public repositories. Keeping identifiers for removed listings helps prevent them from returning to the index.
+
+During synchronization, Openings hides jobs whose source issue has gone 90 days without an update. Removals can take time to reach social platforms and devices. Older versions may persist in Git history, local copies and external services. Openings cannot control copies held by others.
+
+Theme and language preferences remain in your browser until you change them or clear local storage.
 
 ## 8. Security
 

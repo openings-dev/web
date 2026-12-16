@@ -1,5 +1,6 @@
 import { openingsDataUrl } from "./data-source";
 import { fetchJson } from "./fetch-json";
+import { publicOpportunity } from "./public-opportunity";
 import { isValidOpportunityItem } from "./static-artifact-validation";
 import { asRecord, readNonEmptyString } from "./unknown-values";
 
@@ -260,6 +261,14 @@ async function loadSegmentedSnapshotItems(
     let openIssues = 0;
     let closedIssues = 0;
     for (const [itemPosition, item] of shardItems.entries()) {
+      // Closed or held records only need identifiers for withdrawal bookkeeping.
+      const record = asRecord(item);
+      if (record && (record.issueState === "closed" || record.publicationHold === true) &&
+          readNonEmptyString(record.id) && (!record.repository || record.repository === descriptor.repository)) {
+        if (record.issueState === "closed") closedIssues += 1;
+        else if (record.issueState === "open") openIssues += 1;
+        continue;
+      }
       if (
         !isValidOpportunityItem(item) ||
         item.repository !== descriptor.repository ||
@@ -290,7 +299,10 @@ async function loadSegmentedSnapshotItems(
   }
 
   return {
-    items: sortAndDedupeSnapshotItems(items),
+    items: sortAndDedupeSnapshotItems(items
+      .filter(isValidOpportunityItem)
+      .map(publicOpportunity)
+      .filter((item) => item !== null)),
     generatedAt: readNonEmptyString(record.generatedAt),
   };
 }

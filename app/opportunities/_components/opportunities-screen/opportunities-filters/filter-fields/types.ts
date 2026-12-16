@@ -37,7 +37,6 @@ export interface FilterFieldsLabels {
   sortOldest: string;
   sortRelevance: string;
   sortUpdated: string;
-  sortSalary: string;
 }
 
 export interface FilterFieldsProps extends OpportunitiesFiltersProps {

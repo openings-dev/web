@@ -14,6 +14,10 @@ Run `npm run check` before opening a pull request. Include tests for behavior ch
 
 Keep secrets out of the app and public issues. Anyone can read values bundled with the app. Follow the [security policy](../SECURITY.md) to report a vulnerability privately.
 
+Only display current, open jobs. Refresh saved IDs against the active index and clear outdated details at the next successful sync. Link to the original issue for application instructions.
+
+For [corrections or removal](https://openings.dev/copyright/), send the URL or listing ID to [support@openings.dev](mailto:support@openings.dev). Keep personal information and the original description out of public issues.
+
 ## Redistribution
 
 The MIT license covers the source code. Forks need permission to use Openings trademarks as their own. Keep the Figtree and Geist Mono font license notices with redistributed fonts.

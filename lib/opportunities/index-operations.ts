@@ -145,9 +145,6 @@ export function selectedOpportunityDimensionIds(
   if (key === "freshness" && filters.freshnessDays !== "all") {
     return dimensions.freshness[filters.freshnessDays] ?? [];
   }
-  if (key === "salaryDisclosed" && filters.salaryOnly) {
-    return dimensions.salaryDisclosed.true ?? [];
-  }
   return null;
 }
 

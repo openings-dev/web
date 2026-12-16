@@ -20,7 +20,6 @@ interface FilterDisplayGroupProps {
     sortOldest: string;
     sortRelevance: string;
     sortUpdated: string;
-    sortSalary: string;
   };
   onSortOrderChange: (value: OpportunitySortOrder) => void;
   portalContainer?: HTMLElement | null;
@@ -46,7 +45,6 @@ export function FilterDisplayGroup({
                 <SelectItem value={OpportunitySortOrder.Recent}>{labels.sortRecent}</SelectItem>
                 <SelectItem value={OpportunitySortOrder.Oldest}>{labels.sortOldest}</SelectItem>
                 <SelectItem value={OpportunitySortOrder.Updated}>{labels.sortUpdated}</SelectItem>
-                <SelectItem value={OpportunitySortOrder.Salary}>{labels.sortSalary}</SelectItem>
               </SelectContent>
             </Select>
           )}

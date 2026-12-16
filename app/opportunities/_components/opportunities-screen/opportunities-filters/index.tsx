@@ -131,7 +131,6 @@ export function OpportunitiesFilters(props: OpportunitiesFiltersProps): React.Re
               sortOldest: filterMessages.sortOldest,
               sortRelevance: filterMessages.sortRelevance,
               sortUpdated: filterMessages.sortUpdated,
-              sortSalary: filterMessages.sortSalary,
             }}
             onTagSelected={onToggleTag}
             onAuthorSelected={onToggleAuthor}

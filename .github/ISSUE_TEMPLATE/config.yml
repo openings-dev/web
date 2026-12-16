@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Listing correction or removal
+    url: https://openings.dev/copyright/
+    about: Send the job ID or post link privately to support@openings.dev
   - name: Join the discussion
     url: https://github.com/openings-dev/web/discussions
     about: Share an early idea, ask a public question, or meet other contributors

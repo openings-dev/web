@@ -1,12 +1,12 @@
 # Política de privacidad
 
-_Fecha de entrada en vigor: 9 de diciembre de 2026_
+_16 de diciembre de 2026_
 
 Openings facilita la búsqueda de ofertas públicas de empleo tecnológico. Esta política se aplica al sitio web y a la aplicación móvil de Openings y explica qué información muestran, qué guardan en tu dispositivo y cuándo se conectan a servicios externos.
 
 ## 1. Datos públicos que muestra Openings
 
-Openings lee datos públicos publicados por el repositorio `openings-dev/data-pipeline`. Una oferta puede incluir su título, descripción, extracto, etiquetas, ubicación del puesto, información salarial, fechas, URL de origen, repositorio e identidad de la comunidad.
+Openings procesa las issues públicas de GitHub para identificar el puesto, la empresa, las tecnologías, el nivel de experiencia, la ubicación, la modalidad de trabajo y el tipo de contrato. El índice público incluye también fechas, comunidad y enlaces de origen. Los resúmenes se basan en estos datos y omiten la descripción original, la remuneración y los datos personales de contacto del anuncio.
 
 Openings también muestra información pública de cuentas de GitHub asociada a una oferta, incluidos el nombre, identificador y URL de avatar del autor. Openings obtiene el enlace al perfil de GitHub a partir del identificador público. Las páginas de perfil de los autores se generan a partir de estos registros públicos de ofertas. No indican que Openings haya verificado, represente o esté afiliado a la persona, organización o empleador mostrados.
 
@@ -42,13 +42,17 @@ Openings utiliza los registros públicos anteriores para ofrecer búsquedas, fil
 
 ## 6. Preguntas, correcciones y solicitudes de eliminación
 
-Si la información pública es inexacta o debe eliminarse del índice, usa el [formulario de corrección o eliminación de contenido](https://github.com/openings-dev/web/issues/new?template=content_correction.yml) o escribe a support@openings.dev. Incluye la URL de Openings afectada y la URL de la fuente original para que los colaboradores puedan investigarlo.
+Para solicitar una corrección o retirada, escribe a support@openings.dev. Incluye el enlace de la oferta o publicación y, si lo tienes, el de la fuente original. Consulta la [política de derechos de autor y retirada de contenido](https://openings.dev/copyright/).
 
-La información que decidas enviar por correo electrónico o GitHub se gestiona a través de ese canal para que los colaboradores puedan responder a tu solicitud. No incluyas información personal sensible que no sea necesaria para la solicitud.
+Usamos tu mensaje y dirección de correo para revisar tu solicitud y responderte. Evita enviar documentos o datos personales innecesarios.
 
 ## 7. Cambios y conservación de los datos
 
-La información sobre ofertas y autores cambia cuando cambian su fuente pública y los datos publicados de Openings. Las preferencias de tema e idioma permanecen en tu navegador hasta que las cambies o borres el almacenamiento local.
+Para localizar publicaciones en redes sociales y hacer un seguimiento de las retiradas, podemos conservar identificadores de ofertas, fuentes y publicaciones, enlaces públicos, fechas, estado de retirada y huellas digitales del contenido. Algunos registros se guardan en repositorios públicos. Conservar los identificadores de las ofertas retiradas ayuda a evitar que vuelvan al índice.
+
+Durante la sincronización se ocultan las ofertas cuya issue lleva 90 días sin actualizarse. Las retiradas pueden tardar en reflejarse en las redes y los dispositivos. Es posible que queden versiones anteriores en el historial de Git, copias locales y servicios externos. Openings no controla las copias que conservan terceros.
+
+Las preferencias de tema e idioma permanecen en tu navegador hasta que las cambies o borres el almacenamiento local.
 
 ## 8. Seguridad
 
