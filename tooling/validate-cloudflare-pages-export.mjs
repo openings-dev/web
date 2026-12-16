@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { pagesWorkerSource, prepareCloudflarePagesExport } from "./cloudflare-pages-export.mjs";
+import { routeListing } from "./listing-visibility.mjs";
 
 const root = await mkdtemp(join(tmpdir(), "openings-pages-export-"));
 const source = join(root, "out");
@@ -98,6 +99,8 @@ try {
     assert.equal((await lookup(id)).status, 503);
     const registry = { version: 1, active: { [id]: "2026-01-01T00:00:00Z" }, aliases: { [alias]: id },
       gone: [(await import("node:crypto")).createHash("sha256").update(gone).digest("hex")] };
+    const excluded = await routeListing(new Request(base + gone), {}, new Set(registry.gone));
+    assert.equal(excluded.status, 404, "Local exclusions must return 404 even if the registry is offline");
     let redirectMode;
     globalThis.fetch = async (url, options) => {
       redirectMode = options.redirect;
@@ -109,7 +112,12 @@ try {
       assert.match(String(url), /raw\.githubusercontent\.com.*visibility\.json$/u);
       return Response.json(registry);
     };
-    assert.equal((await lookup(gone + "/opengraph-image.png")).status, 410);
+    for (const suffix of ["", "/", "?ref=link", "/opengraph-image.png"]) {
+      const missing = await lookup(gone + suffix);
+      assert.equal(missing.status, 404);
+      assert.equal(missing.headers.get("X-Robots-Tag"), "noindex, nofollow");
+      assert.equal(await missing.text(), "");
+    }
     assert.equal((await lookup(gone.replace("gh_", "%67h_"))).headers.get("Cache-Control"), "no-store");
     assert.equal((await lookup("gh_" + "d".repeat(24))).status, 404);
     assert.equal((await lookup(alias)).headers.get("Location"), "/jobs/" + id + "/");

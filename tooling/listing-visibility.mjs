@@ -18,7 +18,7 @@ export async function routeListing(request, env, withdrawn, withMetadata) {
     if (!valid(id)) return restricted(404);
     const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(id));
     key = Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, "0")).join("");
-    if (withdrawn.has(key)) return restricted(410);
+    if (withdrawn.has(key)) return restricted(404);
   }
 
   let visibility;
@@ -58,7 +58,7 @@ export async function routeListing(request, env, withdrawn, withMetadata) {
       .replace("</urlset>", jobEntries + "\n</urlset>");
     return new Response(next, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "no-store" } });
   }
-  if (gone.includes(key)) return restricted(410);
+  if (gone.includes(key)) return restricted(404);
   const canonical = aliases[id] ?? id;
   if (!valid(canonical) || !Object.hasOwn(active, canonical) || tail.some(Boolean)) return restricted(404);
   if (id !== canonical) return new Response(null, { status: 302, headers: {
