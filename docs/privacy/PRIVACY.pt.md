@@ -52,7 +52,7 @@ As informações sobre vagas e autores mudam quando a fonte pública e os dados 
 
 ## 8. Segurança
 
-Vulnerabilidades de segurança devem ser enviadas em particular para security@openings.dev, e não publicadas em uma issue. O tempo de resposta pode variar porque o projeto é mantido por contribuidores.
+Vulnerabilidades de segurança devem ser enviadas em particular para support@openings.dev, e não publicadas em uma issue. O tempo de resposta pode variar porque o projeto é mantido por contribuidores.
 
 ## 9. Atualizações desta política
 

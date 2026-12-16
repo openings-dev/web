@@ -52,7 +52,7 @@ Le informazioni sulle offerte e sugli autori cambiano quando cambiano la fonte p
 
 ## 8. Sicurezza
 
-Le vulnerabilità di sicurezza devono essere segnalate privatamente a security@openings.dev, anziché in una segnalazione pubblica. I tempi di risposta possono variare perché il progetto è gestito da collaboratori.
+Le vulnerabilità di sicurezza devono essere segnalate privatamente a support@openings.dev, anziché in una segnalazione pubblica. I tempi di risposta possono variare perché il progetto è gestito da collaboratori.
 
 ## 9. Aggiornamenti a questa informativa
 

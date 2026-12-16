@@ -52,7 +52,7 @@ Les informations relatives aux offres et aux auteurs évoluent lorsque leur sour
 
 ## 8. Sécurité
 
-Les vulnérabilités de sécurité doivent être signalées de manière privée à security@openings.dev, plutôt que dans une issue publique. Les délais de réponse peuvent varier, car le projet est maintenu par des contributeurs.
+Les vulnérabilités de sécurité doivent être signalées de manière privée à support@openings.dev, plutôt que dans une issue publique. Les délais de réponse peuvent varier, car le projet est maintenu par des contributeurs.
 
 ## 9. Mises à jour de cette politique
 

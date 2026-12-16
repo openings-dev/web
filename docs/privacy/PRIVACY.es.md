@@ -52,7 +52,7 @@ La información sobre ofertas y autores cambia cuando cambian su fuente pública
 
 ## 8. Seguridad
 
-Las vulnerabilidades de seguridad deben comunicarse de forma privada a security@openings.dev, en lugar de hacerlo en una incidencia pública. Los tiempos de respuesta pueden variar porque el proyecto es mantenido por colaboradores.
+Las vulnerabilidades de seguridad deben comunicarse de forma privada a support@openings.dev, en lugar de hacerlo en una incidencia pública. Los tiempos de respuesta pueden variar porque el proyecto es mantenido por colaboradores.
 
 ## 9. Actualizaciones de esta política
 

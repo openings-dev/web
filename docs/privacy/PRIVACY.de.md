@@ -52,7 +52,7 @@ Informationen zu Stellen und Autorinnen bzw. Autoren ändern sich, wenn sich ihr
 
 ## 8. Sicherheit
 
-Melde Sicherheitslücken vertraulich an security@openings.dev statt in einem öffentlichen Issue. Die Reaktionszeiten können variieren, weil das Projekt von Mitwirkenden gepflegt wird.
+Melde Sicherheitslücken vertraulich an support@openings.dev statt in einem öffentlichen Issue. Die Reaktionszeiten können variieren, weil das Projekt von Mitwirkenden gepflegt wird.
 
 ## 9. Aktualisierungen dieser Erklärung
 
