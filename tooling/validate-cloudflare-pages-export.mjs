@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { access, mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -95,11 +96,21 @@ try {
     assert.equal(await (await generatedWorker.fetch(new Request("https://preview.test/communities/acme/jobs"), { ASSETS: assets })).text(), "static-shell");
     const base = "https://preview.test/jobs/";
     const id = "gh_" + "a".repeat(24), gone = "gh_" + "b".repeat(24), alias = "gh_" + "c".repeat(24);
+    const withdrawn = "gh_" + "e".repeat(24);
+    const goneAlias = "gh_" + "1".repeat(24), withdrawnAlias = "gh_" + "2".repeat(24);
+    const hash = value => createHash("sha256").update(value).digest("hex");
+    const exclusions = new Set([hash(withdrawn)]);
     const lookup = suffix => generatedWorker.fetch(new Request(base + suffix), { ASSETS: assets });
     assert.equal((await lookup(id)).status, 503);
-    const registry = { version: 1, active: { [id]: "2026-01-01T00:00:00Z" }, aliases: { [alias]: id },
-      gone: [(await import("node:crypto")).createHash("sha256").update(gone).digest("hex")] };
-    const excluded = await routeListing(new Request(base + gone), {}, new Set(registry.gone));
+    // A cached registry can still list withdrawn jobs as active, even with matching timestamps.
+    const stamp = "2026-01-01T00:00:00Z";
+    const registry = {
+      version: 1,
+      active: { [id]: stamp, [gone]: stamp, [withdrawn]: stamp },
+      aliases: { [alias]: id, [goneAlias]: gone, [withdrawnAlias]: withdrawn },
+      gone: [hash(gone)],
+    };
+    const excluded = await routeListing(new Request(base + withdrawn), {}, exclusions);
     assert.equal(excluded.status, 404, "Local exclusions must return 404 even if the registry is offline");
     let redirectMode;
     globalThis.fetch = async (url, options) => {
@@ -121,23 +132,30 @@ try {
     assert.equal((await lookup(gone.replace("gh_", "%67h_"))).headers.get("Cache-Control"), "no-store");
     assert.equal((await lookup("gh_" + "d".repeat(24))).status, 404);
     assert.equal((await lookup(alias)).headers.get("Location"), "/jobs/" + id + "/");
+    for (const removedAlias of [goneAlias, withdrawnAlias]) {
+      const response = await routeListing(new Request(base + removedAlias), {}, exclusions);
+      assert.equal(response.status, 404);
+      assert.equal(response.headers.get("Location"), null);
+      assert.equal(response.headers.get("Cache-Control"), "no-store");
+    }
     assert.equal(await (await lookup(id)).text(), "static-shell");
     assert.equal((await lookup(id + "/stale-image")).status, 404);
-    const map = await generatedWorker.fetch(new Request("https://preview.test/sitemap.xml"), {
+    const map = await routeListing(new Request("https://preview.test/sitemap.xml"), {
       ASSETS: { fetch: () => new Response("<urlset><url><loc>https://openings.dev/jobs/" + gone +
         "/</loc></url><url><loc>https://openings.dev/privacy/</loc></url></urlset>") },
-    });
+    }, exclusions);
     for (const route of ["/feed.xml", "/feeds/remote.xml"]) {
       const entry = (job, stamp) => "<entry><id>https://openings.dev/jobs/" + job + "/</id><updated>" +
         stamp + "</updated></entry>";
-      const feed = await generatedWorker.fetch(new Request("https://preview.test" + route), {
-        ASSETS: { fetch: () => new Response("<feed>" + entry(gone, registry.active[id]) +
-          entry(id, "old") + entry(id, registry.active[id]) + "</feed>") },
-      });
-      assert.equal(await feed.text(), "<feed>" + entry(id, registry.active[id]) + "</feed>");
+      const feed = await routeListing(new Request("https://preview.test" + route), {
+        ASSETS: { fetch: () => new Response("<feed>" + entry(gone, stamp) + entry(withdrawn, stamp) +
+          entry(id, "old") + entry(id, stamp) + "</feed>") },
+      }, exclusions);
+      assert.equal(await feed.text(), "<feed>" + entry(id, stamp) + "</feed>");
     }
     const body = await map.text();
     assert.equal(body.includes(gone), false);
+    assert.equal(body.includes(withdrawn), false);
     assert.ok(body.includes(id) && body.includes("privacy"));
   } finally {
     globalThis.fetch = originalFetch;

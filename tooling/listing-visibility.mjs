@@ -13,11 +13,15 @@ export async function routeListing(request, env, withdrawn, withMetadata) {
   const [, section, id, ...tail] = path.split("/");
   if (!sitemap && !feed && (section !== "jobs" || !id)) return null;
   const valid = value => typeof value === "string" && /^gh_[a-f0-9]{24}$/u.test(value);
+  const encoder = new TextEncoder();
+  const hash = async job => {
+    const bytes = await crypto.subtle.digest("SHA-256", encoder.encode(job));
+    return Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, "0")).join("");
+  };
   let key;
   if (!sitemap && !feed) {
     if (!valid(id)) return restricted(404);
-    const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(id));
-    key = Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, "0")).join("");
+    key = await hash(id);
     if (withdrawn.has(key)) return restricted(404);
   }
 
@@ -38,29 +42,38 @@ export async function routeListing(request, env, withdrawn, withMetadata) {
   }
 
   const { active, aliases, gone } = visibility;
+  // Removals take precedence over stale active entries and alias targets.
+  const blocked = new Set([...withdrawn, ...gone]);
+  const isPublished = async job => valid(job) && Object.hasOwn(active, job) &&
+    (aliases[job] ?? job) === job && !blocked.has(job === id ? key : await hash(job));
   if (sitemap || feed) {
     const source = await env.ASSETS.fetch(request);
     if (!source.ok || request.method === "HEAD") return source;
     const xml = await source.text();
     if (feed) {
-      const fresh = xml.replace(/<entry>[\s\S]*?<\/entry>/gu, entry => {
+      const pattern = /<entry>[\s\S]*?<\/entry>/gu;
+      const visible = new Set();
+      for (const entry of xml.match(pattern) ?? []) {
         const job = /<id>https:\/\/openings\.dev\/jobs\/(gh_[a-f0-9]{24})\/?<\/id>/u.exec(entry)?.[1];
         const updated = /<updated>([^<]+)<\/updated>/u.exec(entry)?.[1];
-        return job && active[job] === updated ? entry : "";
-      });
+        if (job && active[job] === updated && await isPublished(job)) visible.add(entry);
+      }
+      const fresh = xml.replace(pattern, entry => visible.has(entry) ? entry : "");
       return new Response(fresh, { headers: { "Content-Type": "application/atom+xml; charset=utf-8", "Cache-Control": "no-store" } });
     }
-    const jobEntries = Object.entries(active)
-      .filter(([job, date]) => valid(job) && Number.isFinite(Date.parse(date)))
-      .map(([job, date]) => "<url><loc>https://openings.dev/jobs/" + job + "/</loc><lastmod>" +
-        new Date(date).toISOString() + "</lastmod></url>").join("\n");
+    const jobEntries = [];
+    for (const [job, date] of Object.entries(active)) {
+      if (!Number.isFinite(Date.parse(date)) || !await isPublished(job)) continue;
+      jobEntries.push("<url><loc>https://openings.dev/jobs/" + job + "/</loc><lastmod>" +
+        new Date(date).toISOString() + "</lastmod></url>");
+    }
     const next = xml.replace(/<url>\s*<loc>https:\/\/openings\.dev\/jobs\/[^<]*<\/loc>[\s\S]*?<\/url>/gu, "")
-      .replace("</urlset>", jobEntries + "\n</urlset>");
+      .replace("</urlset>", jobEntries.join("\n") + "\n</urlset>");
     return new Response(next, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "no-store" } });
   }
-  if (gone.includes(key)) return restricted(404);
+  if (blocked.has(key) || tail.some(Boolean)) return restricted(404);
   const canonical = aliases[id] ?? id;
-  if (!valid(canonical) || !Object.hasOwn(active, canonical) || tail.some(Boolean)) return restricted(404);
+  if (!await isPublished(canonical)) return restricted(404);
   if (id !== canonical) return new Response(null, { status: 302, headers: {
     Location: "/jobs/" + canonical + "/", "Cache-Control": "no-store",
   } });
