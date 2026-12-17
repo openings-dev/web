@@ -9,6 +9,7 @@ const [workflow, releaseConfig, changelog] = await Promise.all([
 
 assert.match(workflow, /tags:\s*\n\s*- ["']v\*["']/u);
 assert.match(workflow, /contents:\s*write/u);
+assert.match(workflow, /timeout-minutes: 5\b/u);
 assert.match(workflow, /gh release view/u);
 assert.match(workflow, /gh release create/u);
 assert.match(workflow, /--generate-notes/u);

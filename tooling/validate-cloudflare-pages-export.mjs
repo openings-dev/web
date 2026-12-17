@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { access, mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { access, copyFile, mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -24,6 +24,7 @@ try {
   await writeFile(join(source, "entity", "community", "index.html"), "runtime-community-shell");
   await writeFile(join(source, "index.html"), "home");
   await writeFile(join(source, "_next", "static", "app.js"), "asset");
+  await copyFile(new URL("../public/_routes.json", import.meta.url), join(source, "_routes.json"));
   await writeFile(join(source, "jobs", "index.html"), "job-shell");
   await writeFile(join(source, "jobs", "job-123", "index.html"), "job");
   await writeFile(join(source, "authors", "index.html"), "authors");
@@ -53,7 +54,20 @@ try {
   for (const route of ["authors", "users", "communities", "community"]) {
     assert.ok(redirects.includes(`/${route}/ /listing-indexes/${route}/ 200`));
   }
-  assert.equal(result.fileCount, 19);
+  assert.equal(result.fileCount, 20);
+  const routes = JSON.parse(await readFile(join(target, "_routes.json"), "utf8"));
+  assert.equal(routes.version, 1);
+  assert.deepEqual(routes.include, ["/*"], "All paths must retain listing visibility checks by default");
+  assert.ok(routes.exclude.includes("/_next/static/*"));
+  for (const path of routes.exclude) {
+    if (path === "/_next/static/*") continue;
+    assert.match(path, /^\/[a-z-]+\.(?:svg|png|ico)$/u, "Only fixed root brand assets can bypass the Worker");
+    await access(new URL("../public" + path, import.meta.url));
+  }
+  await assert.rejects(
+    prepareCloudflarePagesExport({ source, target: join(root, "tiny"), maximumFileBytes: 4 }),
+    /limit is 4 bytes/u,
+  );
   assert.equal(await readFile(join(target, "index.html"), "utf8"), "home");
   assert.equal(await readFile(join(target, "_next", "static", "app.js"), "utf8"), "asset");
   assert.equal(await readFile(join(target, "authors", "index.html"), "utf8"), "authors");
@@ -88,8 +102,34 @@ try {
   const originalFetch = globalThis.fetch;
   const assets = { fetch: async () => new Response("static-shell") };
   try {
-    globalThis.fetch = async () => new Response("platform-entity");
-    assert.equal(await (await generatedWorker.fetch(new Request("https://preview.test/authors/alice"), { ASSETS: assets })).text(), "platform-entity");
+    const requestProfile = (method) => generatedWorker.fetch(new Request("https://preview.test/authors/alice?ref=private", {
+      method, headers: { Cookie: "private", Authorization: "private" },
+    }), { ASSETS: assets });
+    const upstream = [];
+    globalThis.fetch = async (target, init) => {
+      upstream.push(new Request(target, init));
+      return new Response("platform-entity");
+    };
+    assert.equal(await (await requestProfile("GET")).text(), "platform-entity");
+    assert.equal((await requestProfile("HEAD")).status, 200);
+    assert.equal((await requestProfile("POST")).status, 405);
+    assert.deepEqual(upstream.map(({ method }) => method), ["GET", "HEAD"]);
+    for (const request of upstream) {
+      assert.equal(request.url, "https://publishing-platform-production.business-850.workers.dev/web/openings/authors/alice");
+      assert.equal(request.redirect, "manual");
+      assert.equal(request.headers.has("Cookie"), false);
+      assert.equal(request.headers.has("Authorization"), false);
+    }
+    assert.match(worker, /const PLATFORM_TIMEOUT_MS = 4000;/u);
+    assert.match(worker, /signal: AbortSignal\.timeout\(PLATFORM_TIMEOUT_MS\)/u);
+    globalThis.fetch = async () => Object.defineProperty(new Response("unexpected origin"), "url", {
+      value: "https://other.example/authors/alice",
+    });
+    assert.equal(await (await requestProfile("GET")).text(), "static-shell");
+    globalThis.fetch = async () => Response.redirect("https://other.example/", 302);
+    assert.equal(await (await requestProfile("GET")).text(), "static-shell");
+    globalThis.fetch = async () => { throw new DOMException("timeout", "TimeoutError"); };
+    assert.equal(await (await requestProfile("GET")).text(), "static-shell");
     globalThis.fetch = async () => new Response("unavailable", { status: 503 });
     assert.equal(await (await generatedWorker.fetch(new Request("https://preview.test/authors/alice"), { ASSETS: assets })).text(), "static-shell");
     globalThis.fetch = async () => { throw new Error("network unavailable"); };
@@ -130,6 +170,8 @@ try {
       assert.equal(await missing.text(), "");
     }
     assert.equal((await lookup(gone.replace("gh_", "%67h_"))).headers.get("Cache-Control"), "no-store");
+    const encoded = new Request("https://preview.test/%6Aobs/" + gone);
+    assert.equal((await generatedWorker.fetch(encoded, { ASSETS: assets })).status, 404);
     assert.equal((await lookup("gh_" + "d".repeat(24))).status, 404);
     assert.equal((await lookup(alias)).headers.get("Location"), "/jobs/" + id + "/");
     for (const removedAlias of [goneAlias, withdrawnAlias]) {

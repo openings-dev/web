@@ -269,6 +269,13 @@ consent.writeAnalyticsConsent("denied", lifecycleStorage);
 assert.equal(await mixpanel.enableAnalytics(), false);
 assert.equal(loads, 0);
 consent.writeAnalyticsConsent("granted", lifecycleStorage);
+const buffered = [];
+for (let index = 0; index < 40; index += 1) {
+  facade.trackProductEvent("Status Viewed", { health: "pending-" + index });
+}
+facade.setProductEventHandler((_name, properties) => buffered.push(properties.health));
+assert.deepEqual(buffered, Array.from({ length: 32 }, (_, index) => "pending-" + (index + 8)));
+facade.setProductEventHandler(null);
 facade.trackProductEvent("Status Viewed", { health: "healthy" });
 const enablingAnalytics = mixpanel.enableAnalytics();
 facade.trackProductEvent("Discovery Shortcut Opened", { shortcut: "remote" });
@@ -344,6 +351,8 @@ mixpanel.disableAnalytics();
 consent.writeAnalyticsConsent("granted", lifecycleStorage);
 delete process.env.NEXT_PUBLIC_MIXPANEL_TOKEN;
 assert.equal(await mixpanel.enableAnalytics(), false);
+facade.trackProductEvent("Status Viewed", { health: "unconfigured" });
+facade.setProductEventHandler(() => assert.fail("An unconfigured analytics client must not buffer events"));
 assert.equal(loads, 1);
 if (previousWindow === undefined) delete globalThis.window;
 else globalThis.window = previousWindow;

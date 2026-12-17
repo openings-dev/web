@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "include": ["/*"],
+  "exclude": [
+    "/_next/static/*",
+    "/apple-touch-icon.png",
+    "/brand-mark-dark.svg",
+    "/brand-mark-light.svg",
+    "/dark-mode-favicon.svg",
+    "/light-mode-favicon.svg",
+    "/openings-wordmark-dark.svg",
+    "/openings-wordmark-light.svg",
+    "/trebla-solid-primary-logo-inline.svg",
+    "/trebla-solid-white-logo-inline.svg"
+  ]
+}
