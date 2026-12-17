@@ -31,11 +31,21 @@ assert.doesNotMatch(JSON.stringify(once), /campaign|private|gh_secret/u);
 
 const workflow = await readFile(".github/workflows/collect-github-traffic.yml", "utf8");
 assert.match(workflow, /schedule:/u);
+assert.match(workflow, /github\.repository == 'openings-dev\/web' && github\.ref == 'refs\/heads\/main' && github\.event\.repository\.private == false/u);
+assert.match(workflow, /timeout-minutes: 5\b/u);
+assert.match(workflow, /fetch-depth: 1\b/u);
+assert.match(workflow, /git fetch --depth=1 --no-tags origin refs\/heads\/growth-metrics:refs\/remotes\/origin\/growth-metrics/u);
+assert.doesNotMatch(workflow, /fetch-depth: 0/u);
+const steps = workflow.split(/^      - name: /mu).slice(1);
+assert.match(steps[0], /^Check traffic token/u);
+for (const step of steps.slice(1)) assert.match(step, /if: steps\.token\.outputs\.available == 'true'/u);
 assert.match(workflow, /growth-metrics/u);
 assert.match(workflow, /permissions:\s*\n\s*contents:\s*write/u);
 assert.match(workflow, /tooling\/github-traffic/u);
 assert.match(workflow, /actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1/u);
 assert.match(workflow, /actions\/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38/u);
 assert.doesNotMatch(workflow, /git add \.|git add -A/u);
+const collect = await readFile("tooling/github-traffic/collect.mjs", "utf8");
+assert.match(collect, /signal: AbortSignal\.timeout\(/u);
 
 console.log("GitHub traffic history contract is valid.");

@@ -12,6 +12,8 @@ type TechnicalExceptionHandler = (
   context: { category: string },
 ) => void;
 
+const MAX_PENDING_PRODUCT_EVENTS = 32;
+
 let productEventHandler: ProductEventHandler | null = null;
 let technicalExceptionHandler: TechnicalExceptionHandler | null = null;
 let pendingProductEvents: PendingProductEvent[] = [];
@@ -39,6 +41,7 @@ export function trackProductEvent<Name extends TelemetryEventName>(
   name: Name,
   properties: TelemetryEventMap[Name],
 ) {
+  if (!process.env.NEXT_PUBLIC_MIXPANEL_TOKEN) return;
   const event = sanitizeProductEvent(name, properties);
   if (!event || readAnalyticsConsent() !== "granted") return;
 
@@ -46,8 +49,12 @@ export function trackProductEvent<Name extends TelemetryEventName>(
     name: event.name,
     properties: event.properties as Record<string, unknown>,
   };
-  if (productEventHandler) productEventHandler(pendingEvent.name, pendingEvent.properties);
-  else pendingProductEvents.push(pendingEvent);
+  if (productEventHandler) {
+    productEventHandler(pendingEvent.name, pendingEvent.properties);
+    return;
+  }
+  if (pendingProductEvents.length >= MAX_PENDING_PRODUCT_EVENTS) pendingProductEvents.shift();
+  pendingProductEvents.push(pendingEvent);
 }
 
 export function captureTechnicalException(

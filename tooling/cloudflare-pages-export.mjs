@@ -86,7 +86,7 @@ export async function prepareCloudflarePagesExport({
     const metadata = await stat(file);
     totalBytes += metadata.size;
     if (metadata.size > maximumFileBytes) {
-      throw new Error(`Cloudflare Pages file exceeds 25 MiB: ${relative(targetRoot, file)}`);
+      throw new Error(`Cloudflare Pages file ${relative(targetRoot, file)} has ${metadata.size} bytes; limit is ${maximumFileBytes} bytes`);
     }
   }
 
@@ -101,6 +101,7 @@ export async function prepareCloudflarePagesExport({
 
 export function pagesWorkerSource(published = []) {
   return `const PLATFORM_ORIGIN = "https://publishing-platform-production.business-850.workers.dev";
+const PLATFORM_TIMEOUT_MS = 4000;
 const ENTITY_ROUTE = /^\\/(?:jobs\\/[^/]+|(?:authors|users)\\/[^/]+|(?:communities|community)\\/[^/]+\\/[^/]+)\\/?$/u;
 
 const published = new Set(${JSON.stringify(published)});
@@ -157,6 +158,9 @@ function withEntityMetadata(response, path, activeJob = false) {
 
 export default {
   async fetch(request, env) {
+    if (request.method !== "GET" && request.method !== "HEAD") {
+      return new Response(null, { status: 405, headers: { Allow: "GET, HEAD", "Cache-Control": "no-store" } });
+    }
     const url = new URL(request.url);
     const path = url.pathname.endsWith("/") ? url.pathname.slice(0, -1) : url.pathname;
     const listing = await routeListing(request, env, withdrawnJobs, withEntityMetadata);
@@ -164,8 +168,16 @@ export default {
     if (ENTITY_ROUTE.test(url.pathname)) {
       const target = new URL(\`/web/openings\${url.pathname}\`, PLATFORM_ORIGIN);
       try {
-        const response = await fetch(new Request(target, request));
-        if (response.ok) return withEntityMetadata(response, path);
+        // Keep browser credentials local and never follow a cross-origin redirect.
+        const response = await fetch(target, {
+          method: request.method,
+          redirect: "manual",
+          signal: AbortSignal.timeout(PLATFORM_TIMEOUT_MS),
+        });
+        const origin = new URL(response.url || target).origin;
+        if (response.ok && !response.redirected && origin === PLATFORM_ORIGIN) {
+          return withEntityMetadata(response, path);
+        }
       } catch {
         // The static client shell remains the availability fallback.
       }

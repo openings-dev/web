@@ -14,20 +14,10 @@ concurrency:
 
 jobs:
   collect:
+    if: github.repository == 'openings-dev/web' && github.ref == 'refs/heads/main' && github.event.repository.private == false
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - name: Checkout main
-        # actions/checkout v7.0.1
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          fetch-depth: 0
-
-      - name: Setup Node.js
-        # actions/setup-node v6.5.0
-        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
-        with:
-          node-version: "20"
-
       - name: Check traffic token
         id: token
         env:
@@ -39,6 +29,20 @@ jobs:
             echo "::notice::OPENINGS_TRAFFIC_TOKEN is not configured; collection was skipped."
             echo "available=false" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Checkout main
+        if: steps.token.outputs.available == 'true'
+        # actions/checkout v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 1
+
+      - name: Setup Node.js
+        if: steps.token.outputs.available == 'true'
+        # actions/setup-node v6.5.0
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: "20"
 
       - name: Collect aggregate traffic
         if: steps.token.outputs.available == 'true'
@@ -55,11 +59,14 @@ jobs:
         env:
           SNAPSHOT_PATH: ${{ runner.temp }}/current-traffic.json
         run: |
-          if git ls-remote --exit-code --heads origin growth-metrics >/dev/null 2>&1; then
-            git fetch origin growth-metrics
+          if git ls-remote --exit-code --heads origin growth-metrics >/dev/null; then
+            git fetch --depth=1 --no-tags origin refs/heads/growth-metrics:refs/remotes/origin/growth-metrics
             git switch --force-create growth-metrics origin/growth-metrics
-          else
+          elif [ "$?" -eq 2 ]; then
             git switch --orphan growth-metrics
+          else
+            echo "::error::Unable to inspect growth-metrics."
+            exit 1
           fi
           mkdir -p traffic
           node "$RUNNER_TEMP/github-traffic/merge-history.mjs" "$SNAPSHOT_PATH" traffic/history.json
