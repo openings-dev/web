@@ -3,21 +3,25 @@
 import * as React from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ArrowLeft, ArrowRight, ExternalLink, X } from "lucide-react";
 import { useI18n } from "@/components/providers/i18n-provider/use-i18n";
 import { Button } from "@/components/ui/button";
+import { getJobFacts } from "@/app/opportunities/_components/opportunity-details/facts";
+import { localizedEntryPath } from "@/lib/navigation/localized-routes";
 import { fetchOpportunityById } from "@/lib/opportunities/api";
 import { buildComparisonHref, parseComparisonIds } from "@/lib/opportunities/comparison";
+import { buildCommunityPath } from "@/lib/opportunities/routing";
 import type { OpportunityItem } from "@/lib/opportunities/types";
-
-function valueOrUnknown(value: React.ReactNode, unknown: string) {
-  return value === null || value === undefined || value === "" ? unknown : value;
-}
+import { cn } from "@/lib/utils/tailwind";
+import { formatTemplate } from "@/lib/utils/format-template";
+import { COMPARISON_COPY } from "./copy";
 
 export function ComparisonScreen(): React.ReactNode {
   const searchParams = useSearchParams();
   const { locale, messages } = useI18n();
-  const copy = messages.opportunities.comparison;
+  const { card, comparison: copy, feedback } = messages.opportunities;
+  const text = COMPARISON_COPY[locale];
+  const gridHref = `${localizedEntryPath("/opportunities", locale)}?view=grid`;
   const ids = React.useMemo(() => parseComparisonIds(searchParams.get("jobs")), [searchParams]);
   const requestKey = ids.join(",");
   const [result, setResult] = React.useState<{
@@ -34,77 +38,162 @@ export function ComparisonScreen(): React.ReactNode {
         result.status === "fulfilled" && result.value ? [result.value] : []);
       setResult({
         key: requestKey,
-        items: available,
+        items: [...new Map(available.map((job) => [job.id, job])).values()],
         failed: results.some((result) => result.status === "rejected"),
       });
     });
     return () => { active = false; };
   }, [ids, requestKey]);
-  const items = result?.key === requestKey ? result.items : [];
-  const failed = result?.key === requestKey ? result.failed : false;
-  const loading = ids.length > 0 && result?.key !== requestKey;
 
-  const date = React.useMemo(() => new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    timeZone: "UTC",
-  }), [locale]);
-  const removeHref = (id: string) => buildComparisonHref(items.filter((item) => item.id !== id).map((item) => item.id));
+  const items = result?.key === requestKey ? result.items : [];
+  const loading = ids.length > 0 && result?.key !== requestKey;
+  const missing = !loading && items.length < ids.length;
+  const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
+  const columns = items.map((item) => {
+    const facts = getJobFacts(item, locale);
+    return {
+      item,
+      fields: [
+        facts.workModels.join(" · "),
+        facts.seniority.join(" · "),
+        facts.technologies.join(" · "),
+        facts.location,
+      ],
+    };
+  });
+  const labels = [card.dataConfidence.fields.workModel, copy.level, text.stack, copy.location];
 
   return (
-    <section className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-      <Link href="/" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary-deep hover:underline">
-        <ArrowLeft className="size-4" aria-hidden="true" />{messages.header.nav.discover}
+    <section className="mx-auto w-full max-w-[83rem] px-5 py-6 sm:px-6 lg:px-8 lg:py-8">
+      <Link href={gridHref} className="inline-flex min-h-11 items-center gap-2 text-product-body font-semibold text-primary-deep hover:underline">
+        <ArrowLeft className="size-5" aria-hidden="true" />{text.grid}
       </Link>
-      <header className="mt-6 max-w-3xl">
-        <p className="text-label font-semibold text-primary-deep">{messages.opportunities.header.kicker}</p>
-        <h1 className="font-display mt-3 text-[clamp(2.4rem,5vw,4rem)] font-semibold leading-[1.04] tracking-[-0.045em]">{copy.title}</h1>
-        <p className="mt-4 text-base leading-7 text-muted-foreground">{copy.selectMore}</p>
+      <header className="mt-6">
+        <h1 className="font-display text-[clamp(1.9375rem,4vw,2.875rem)] leading-[1.15] font-semibold tracking-[-0.036em]">{copy.title}</h1>
+        {items.length >= 2 ? (
+          <p className="mt-3 text-product-body text-muted-foreground lg:text-lg">
+            {formatTemplate(text.missing, { unknown: copy.unknown })}
+          </p>
+        ) : null}
       </header>
 
-      {loading ? <p className="mt-10" role="status">{messages.opportunities.feedback.selectedLoading}</p> : null}
-      {!loading && failed && items.length === 0 ? <p className="mt-10" role="alert">{messages.opportunities.feedback.selectedLoadError}</p> : null}
+      {loading ? <p className="mt-8" role="status">{feedback.selectedLoading}</p> : null}
+      {missing ? (
+        <p className="mt-8 text-muted-foreground" role="alert">
+          {result?.failed ? feedback.partialLoadError : feedback.selectedNotFound}
+        </p>
+      ) : null}
       {!loading && items.length < 2 ? (
-        <div className="mt-10 rounded-card border border-line bg-surface-muted p-6">
-          <p className="text-sm text-muted-foreground">{copy.selectMore}</p>
-          <Button asChild className="mt-4"><Link href="/">{messages.header.nav.discover}</Link></Button>
+        <div className="mt-8 rounded-panel border border-line bg-paper p-6">
+          <p className="text-base text-muted-foreground">{copy.selectMore}</p>
+          <Button asChild className="mt-4"><Link href={gridHref}>{text.grid}</Link></Button>
         </div>
       ) : null}
 
       {items.length >= 2 ? (
-        <div className="mt-10 overflow-x-auto rounded-card border border-line bg-paper">
-          <table className="w-full min-w-[52rem] border-collapse text-left text-sm">
-            <thead className="bg-surface-muted">
+        <div
+          className="mt-8 overflow-x-auto rounded-panel border border-line bg-paper px-3 sm:px-6 lg:px-8"
+          tabIndex={0}
+          role="region"
+          aria-label={copy.title}
+        >
+          <table className={cn(
+            "w-full table-fixed border-collapse text-left text-product-body [overflow-wrap:anywhere] lg:text-[1.0625rem]",
+            items.length === 3 ? "min-w-[52rem]" : "min-w-[36rem]",
+          )}>
+            <caption className="sr-only">{copy.title}</caption>
+            <thead>
               <tr>
-                <th className="w-44 px-4 py-4 text-xs font-semibold text-muted-foreground">{copy.title}</th>
+                <th scope="col" className="sticky left-0 w-[24%] bg-paper py-6 text-muted-foreground">
+                  <span className="sr-only">{copy.title}</span>
+                </th>
                 {items.map((item) => (
-                  <th key={item.id} className="min-w-64 px-4 py-4 align-top">
-                    <p className="text-base font-semibold [overflow-wrap:anywhere]">{item.title}</p>
-                    <p className="mt-1 text-xs font-normal text-muted-foreground">{item.companyName ?? item.community.name}</p>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      <Button asChild size="sm" variant="outline"><a href={item.url} target="_blank" rel="noreferrer">{messages.opportunities.card.openOriginal}<ExternalLink className="size-3.5" /></a></Button>
-                      <Button asChild size="sm" variant="ghost"><Link href={removeHref(item.id)}>{messages.opportunities.card.removeFromComparison}</Link></Button>
+                  <th key={item.id} scope="col" className="px-2 py-7 align-top lg:px-4 lg:py-9">
+                    <div className="flex items-start gap-2">
+                      <span className="font-display text-xl leading-tight font-semibold tracking-tight lg:text-[1.625rem]">
+                        {item.title}
+                      </span>
+                      {items.length > 2 ? (
+                        <Button asChild size="icon" variant="ghost" className="-mt-1 ml-auto shrink-0">
+                          <Link
+                            href={buildComparisonHref(items.filter((other) => other.id !== item.id).map((other) => other.id))}
+                            aria-label={`${card.removeFromComparison} · ${item.title}`}
+                            replace
+                          >
+                            <X aria-hidden="true" />
+                          </Link>
+                        </Button>
+                      ) : null}
                     </div>
+                    <Link
+                      className="mt-1 inline-flex min-h-11 items-center text-base font-normal text-muted-foreground hover:text-primary-deep hover:underline"
+                      href={buildCommunityPath(item.repository)}
+                    >
+                      {item.community.name || item.repository}
+                    </Link>
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {[
-                [copy.location, (item: OpportunityItem) => item.jobLocation?.displayText],
-                [messages.opportunities.filters.workModeLabel, (item: OpportunityItem) => item.jobLocation?.workModel],
-                [copy.stack, (item: OpportunityItem) => item.taxonomy?.technologies.join(", ")],
-                [copy.level, (item: OpportunityItem) => item.taxonomy?.seniority.join(", ")],
-                [messages.communities.header.title, (item: OpportunityItem) => item.community.name],
-                [messages.opportunities.card.oldBadge, (item: OpportunityItem) => item.freshness?.status],
-                [copy.date, (item: OpportunityItem) => date.format(new Date(item.createdAt))],
-                [messages.opportunities.card.allSources, (item: OpportunityItem) => (item.sources ?? []).map((source) => source.repository).join(", ") || item.repository],
-              ].map(([label, getter]) => (
-                <tr key={String(label)} className="border-t border-line">
-                  <th className="px-4 py-3 text-xs font-semibold text-muted-foreground">{String(label)}</th>
-                  {items.map((item) => <td key={item.id} className="px-4 py-3 align-top">{valueOrUnknown((getter as (item: OpportunityItem) => React.ReactNode)(item), copy.unknown)}</td>)}
+              {labels.map((label, index) => (
+                <tr key={label} className="border-t border-line">
+                  <th scope="row" className="sticky left-0 bg-paper py-4 pr-3 font-medium text-muted-foreground lg:py-5">
+                    {label}
+                  </th>
+                  {columns.map(({ item, fields }) => (
+                    <td key={item.id} className="px-2 py-4 font-semibold lg:px-4 lg:py-5">
+                      {fields[index] || copy.unknown}
+                    </td>
+                  ))}
                 </tr>
               ))}
+              <tr className="border-t border-line">
+                <th scope="row" className="sticky left-0 bg-paper py-4 pr-3 font-medium text-muted-foreground lg:py-5">
+                  {copy.date}
+                </th>
+                {items.map((item) => (
+                  <td key={item.id} className="px-2 py-4 font-semibold lg:px-4 lg:py-5">
+                    <time dateTime={item.createdAt}>{date.format(new Date(item.createdAt))}</time>
+                    {item.freshness ? (
+                      <span className="ml-2 inline-block text-label font-normal text-muted-foreground">
+                        {card.similar.freshness[item.freshness.status]}
+                      </span>
+                    ) : null}
+                  </td>
+                ))}
+              </tr>
+              <tr className="border-t border-line">
+                <th scope="row" className="sticky left-0 bg-paper py-3 pr-3 font-medium text-muted-foreground">
+                  {card.allSources}
+                </th>
+                {items.map((item) => (
+                  <td key={item.id} className="px-2 py-3 lg:px-4">
+                    {(item.sources?.length ? item.sources : [item]).map((source) => (
+                      <a key={source.id} href={source.url} target="_blank" rel="noreferrer"
+                        className="flex min-h-11 items-center gap-1.5 font-mono text-sm text-primary-deep hover:underline">
+                        {source.repository}<ExternalLink className="size-4 shrink-0" aria-hidden="true" />
+                      </a>
+                    ))}
+                  </td>
+                ))}
+              </tr>
             </tbody>
+            <tfoot>
+              <tr>
+                <td />
+                {items.map((item) => (
+                  <td key={item.id} className="px-2 pt-5 pb-9 lg:px-4 lg:pb-12">
+                    <Button asChild size="lg" className="h-auto min-h-12 w-full max-w-56 px-3 py-3 text-[length:0.9375rem] leading-snug whitespace-normal">
+                      <Link href={`${gridHref}&job=${encodeURIComponent(item.id)}`}
+                        aria-label={formatTemplate(card.openDetailsAriaLabel, { title: item.title })}>
+                        <ArrowRight aria-hidden="true" />{text.details}
+                      </Link>
+                    </Button>
+                  </td>
+                ))}
+              </tr>
+            </tfoot>
           </table>
         </div>
       ) : null}

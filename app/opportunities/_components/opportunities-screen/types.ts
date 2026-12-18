@@ -142,6 +142,8 @@ export interface OpportunitiesToolbarProps {
   onViewModeChange: (value: OpportunityViewMode) => void;
 }
 export interface OpportunitiesListProps {
+  savedOnly?: boolean;
+  newOnly?: boolean;
   items: OpportunityItem[];
   viewMode: OpportunityViewMode;
   selectedOpportunityId: string | null;

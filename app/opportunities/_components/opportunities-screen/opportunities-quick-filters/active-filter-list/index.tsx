@@ -67,16 +67,16 @@ export function ActiveFilterList({
   );
 
   return (
-    <div className="mt-3 flex min-w-0 flex-col items-stretch gap-2 border-t border-line pt-3 sm:flex-row sm:items-start">
+    <div className="mt-4 flex min-w-0 flex-wrap items-center gap-2">
       {items.length > 0 ? (
-        <ul className="flex min-w-0 flex-1 flex-wrap gap-2">
+        <ul className="flex min-w-0 flex-wrap gap-2">
           {items.map((item, index) => (
             <li key={item.id} className="min-w-0 max-w-full">
               <button
                 type="button"
                 className={cn(
                   badgeVariants({ tone: FILTER_TONES[item.kind] }),
-                  "min-h-11 min-w-0 max-w-full cursor-pointer touch-manipulation justify-center px-3 text-left transition-colors hover:border-primary/35 hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                  "min-h-11 min-w-0 max-w-full rounded-full bg-primary-soft text-sm text-primary-deep cursor-pointer touch-manipulation justify-center px-3 text-left transition-colors hover:border-primary/35 hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                 )}
                 aria-label={formatTemplate(removeFilterLabel, {
                   label: item.label,

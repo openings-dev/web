@@ -1,239 +1,247 @@
 import * as React from "react";
-import { Bookmark, CircleAlert, Ellipsis, ExternalLink, Share2, X } from "lucide-react";
-import { toast } from "sonner";
+import {
+  Bookmark, ChevronRight, CircleAlert, Ellipsis, Flag, Info,
+  Link2, Mail, Share2, X,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils/tailwind";
+import { useI18n } from "@/components/providers/i18n-provider/use-i18n";
+import { JobFeedback } from "@/app/opportunities/_components/opportunity-details/types";
+import { DETAIL_COPY } from "@/app/opportunities/_components/opportunity-details/copy";
+import { ActionStep } from "./types";
 
 interface DrawerActionProps {
-  openOriginalLabel: string;
+  title: string;
   actionsLabel: string;
   closeActionsLabel: string;
-  url: string;
-  shareLabel?: string;
-  shareSharedLabel?: string;
-  shareCopiedLabel?: string;
-  shareFailedLabel?: string;
-  shareUrl?: string;
-  className?: string;
-  inert?: boolean;
-  reportLabel?: string;
-  reportUrl?: string;
-  saveLabel?: string;
-  isSaved?: boolean;
-  onToggleSaved?: () => void;
-  onOpenOriginal?: () => void;
+  shareUrl: string;
+  inert: boolean;
+  isSaved: boolean;
+  reportReasons: string[];
+  reportHref: (reason: string) => string;
+  onToggleSaved: () => void;
+  onShowSource: () => void;
+  onShareFeedback: (message: JobFeedback) => void;
 }
 
 export function DrawerAction({
-  openOriginalLabel,
+  title,
   actionsLabel,
   closeActionsLabel,
-  url,
-  shareLabel,
-  shareSharedLabel,
-  shareCopiedLabel,
-  shareFailedLabel,
   shareUrl,
-  className,
-  inert = false,
-  reportLabel,
-  reportUrl,
-  saveLabel,
-  isSaved = false,
+  inert,
+  isSaved,
+  reportReasons,
+  reportHref,
   onToggleSaved,
-  onOpenOriginal,
+  onShowSource,
+  onShareFeedback,
 }: DrawerActionProps): React.ReactNode {
-  const [inlineAnnouncement, setInlineAnnouncement] = React.useState("");
-  const [actionsOpen, setActionsOpen] = React.useState(false);
+  const { messages, locale } = useI18n();
+  const copy = messages.opportunities.card;
+  const text = DETAIL_COPY[locale];
+  const [step, setStep] = React.useState(ActionStep.Closed);
+  const [reason, setReason] = React.useState("");
+  const [manualShare, setManualShare] = React.useState(false);
   const actionsButtonRef = React.useRef<HTMLButtonElement>(null);
-  const sheetRef = React.useRef<HTMLDivElement>(null);
+  const sheetRef = React.useRef<HTMLDialogElement>(null);
   const closeButtonRef = React.useRef<HTMLButtonElement>(null);
   const actionsTitleId = React.useId();
-  const isAbortError = (error: unknown) =>
-    error instanceof DOMException && error.name === "AbortError";
+  const actionsOpen = step !== ActionStep.Closed;
+  const heading = step === ActionStep.Report ? copy.reportProblem
+    : step === ActionStep.Review ? text.review : text.actions;
 
-  React.useEffect(() => {
-    if (!actionsOpen) return;
-
-    const previousDocumentOverflow = document.documentElement.style.overflow;
-    const previousBodyOverflow = document.body.style.overflow;
+  React.useLayoutEffect(() => {
+    const sheet = sheetRef.current;
+    if (!actionsOpen || !sheet) return;
     const actionsButton = actionsButtonRef.current;
-    const frameId = window.requestAnimationFrame(() => closeButtonRef.current?.focus());
-
-    document.documentElement.style.overflow = "hidden";
-    document.body.style.overflow = "hidden";
-
+    sheet.showModal();
     return () => {
-      window.cancelAnimationFrame(frameId);
-      document.documentElement.style.overflow = previousDocumentOverflow;
-      document.body.style.overflow = previousBodyOverflow;
+      sheet.close();
       actionsButton?.focus();
     };
   }, [actionsOpen]);
 
-  const announce = (message: string, tone: "error" | "success") => {
-    const modalDialog = actionsButtonRef.current?.closest("dialog");
-    if (modalDialog?.open) {
-      setInlineAnnouncement(message);
-      return;
-    }
+  React.useLayoutEffect(() => {
+    if (actionsOpen) closeButtonRef.current?.focus();
+  }, [actionsOpen, step]);
 
-    toast[tone](message);
-  };
+  function close() {
+    setStep(ActionStep.Closed);
+    setManualShare(false);
+  }
 
-  const handleShare = async () => {
-    if (!shareUrl) return;
+  function handleSecondaryAction(action: () => void) {
+    close();
+    action();
+  }
 
+  async function share() {
     if (navigator.share) {
       try {
-        await navigator.share({ url: shareUrl });
-        if (shareSharedLabel) announce(shareSharedLabel, "success");
+        await navigator.share({ title, url: shareUrl });
+        handleSecondaryAction(() => onShareFeedback(JobFeedback.Shared));
         return;
       } catch (error) {
-        if (isAbortError(error)) return;
+        if (error instanceof DOMException && error.name === "AbortError") return;
       }
     }
-
     try {
       await navigator.clipboard.writeText(shareUrl);
-      if (shareCopiedLabel) announce(shareCopiedLabel, "success");
+      handleSecondaryAction(() => onShareFeedback(JobFeedback.Copied));
     } catch {
-      if (shareFailedLabel) announce(shareFailedLabel, "error");
+      setManualShare(true);
     }
-  };
+  }
 
-  const handleSecondaryAction = (action: () => void | Promise<void>) => {
-    setActionsOpen(false);
-    queueMicrotask(() => void action());
-  };
-
-  const handleSheetKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      event.stopPropagation();
-      setActionsOpen(false);
-      return;
-    }
-
-    if (event.key !== "Tab") return;
-    const focusable = sheetRef.current?.querySelectorAll<HTMLElement>(
-      'button:not([disabled]), a[href]',
-    );
-    if (!focusable?.length) return;
-
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  };
+  const actionRows = [
+    {
+      label: isSaved ? copy.unsave : copy.save,
+      icon: <Bookmark fill={isSaved ? "currentColor" : "none"} aria-hidden="true" />,
+      onClick: () => handleSecondaryAction(onToggleSaved),
+    },
+    {
+      label: copy.share,
+      icon: <Share2 aria-hidden="true" />,
+      onClick: share,
+    },
+    {
+      label: text.source,
+      icon: <Info aria-hidden="true" />,
+      onClick: () => handleSecondaryAction(onShowSource),
+    },
+    {
+      label: copy.reportProblem,
+      icon: <Flag aria-hidden="true" />,
+      onClick: () => setStep(ActionStep.Report),
+    },
+  ];
 
   return (
-    <div className={cn("grid grid-cols-[minmax(0,1fr)_auto] gap-2", className)}>
-      <div className="min-w-0">
-        {inert ? (
-          <Button type="button" className="w-full" disabled>
-            <ExternalLink className="size-4" aria-hidden="true" />
-            {openOriginalLabel}
-          </Button>
-        ) : (
-          <Button asChild className="w-full">
-            <a href={url} target="_blank" rel="noreferrer" onClick={onOpenOriginal}>
-              <ExternalLink className="size-4" aria-hidden="true" />
-              <span className="truncate">{openOriginalLabel}</span>
-            </a>
-          </Button>
-        )}
-      </div>
+    <>
       <Button
         ref={actionsButtonRef}
         type="button"
-        variant="outline"
+        variant="ghost"
+        size="icon"
+        className="border-0 text-primary-deep [&_svg]:size-5"
         disabled={inert}
+        aria-label={actionsLabel}
         aria-haspopup="dialog"
         aria-expanded={actionsOpen}
-        onClick={() => setActionsOpen(true)}
+        onClick={() => setStep(ActionStep.Actions)}
       >
-        <Ellipsis className="size-4" aria-hidden="true" />
-        {actionsLabel}
+        <Ellipsis aria-hidden="true" />
       </Button>
+      <dialog
+        ref={sheetRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={actionsTitleId}
+        className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none items-end justify-center overflow-hidden overscroll-contain bg-transparent p-0 text-foreground backdrop:bg-overlay open:flex sm:items-center"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) close();
+        }}
+        onCancel={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          close();
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            event.stopPropagation();
+            close();
+          }
+        }}
+      >
+        <div className="max-h-[95dvh] w-full max-w-[30rem] overflow-y-auto overscroll-contain rounded-t-editorial bg-paper px-5 pt-3 pb-[max(2rem,env(safe-area-inset-bottom))] shadow-floating-lg sm:rounded-editorial sm:px-6 sm:pt-6">
+          <div aria-hidden="true" className="mx-auto mb-3 h-1 w-11 rounded-full bg-line sm:hidden" />
+          <div className="flex items-center justify-between gap-3">
+            <h2 id={actionsTitleId} className="font-display text-[1.6875rem] leading-tight font-semibold tracking-tight">
+              {heading}
+            </h2>
+            <Button
+              ref={closeButtonRef}
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="border-0 text-foreground [&_svg]:size-5"
+              aria-label={closeActionsLabel}
+              onClick={close}
+            >
+              <X aria-hidden="true" />
+            </Button>
+          </div>
+          <p className="mt-2 text-product-body text-muted-foreground [overflow-wrap:anywhere]">
+            {step === ActionStep.Report ? text.reason : title}
+          </p>
 
-      {actionsOpen ? (
-        <div className="fixed inset-0 z-50 flex items-end justify-center">
-          <button
-            type="button"
-            className="absolute inset-0 cursor-default bg-overlay"
-            aria-label={closeActionsLabel}
-            onClick={() => setActionsOpen(false)}
-          />
-          <div
-            ref={sheetRef}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={actionsTitleId}
-            className="relative z-10 w-full rounded-t-card border border-b-0 border-line bg-surface-elevated px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-floating sm:max-w-md sm:rounded-card sm:border sm:mb-6"
-            onKeyDown={handleSheetKeyDown}
-          >
-            <div className="mb-3 flex min-h-11 items-center gap-3">
-              <h2 id={actionsTitleId} className="text-base font-semibold text-foreground">
-                {actionsLabel}
-              </h2>
-              <Button
-                ref={closeButtonRef}
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="ml-auto"
-                aria-label={closeActionsLabel}
-                onClick={() => setActionsOpen(false)}
-              >
-                <X className="size-5" aria-hidden="true" />
+          {step === ActionStep.Actions ? (
+            <div className="mt-6">
+              {actionRows.map(({ label, icon, onClick }) => (
+                <button
+                  type="button"
+                  key={label}
+                  className="flex min-h-[3.75rem] w-full items-center gap-4 border-t border-line px-1.5 text-left font-semibold hover:bg-surface-muted"
+                  onClick={onClick}
+                >
+                  <span className="border-0 text-primary-deep [&_svg]:size-5">{icon}</span>
+                  {label}
+                  <ChevronRight className="ml-auto size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                </button>
+              ))}
+              {manualShare ? (
+                <label className="mt-4 block text-sm text-muted-foreground">
+                  <span role="alert">{text.manualShare}</span>
+                  <input
+                    readOnly
+                    className="mt-2 h-12 w-full rounded-control border border-control px-3 text-foreground"
+                    value={shareUrl}
+                    onFocus={(event) => event.currentTarget.select()}
+                  />
+                </label>
+              ) : null}
+            </div>
+          ) : null}
+
+          {step === ActionStep.Report ? (
+            <div className="mt-6">
+              {reportReasons.map((label) => (
+                <button
+                  type="button"
+                  key={label}
+                  className="flex min-h-14 w-full items-center gap-3 border-t border-line px-1.5 text-left font-semibold hover:bg-surface-muted"
+                  onClick={() => {
+                    setReason(label);
+                    setStep(ActionStep.Review);
+                  }}
+                >
+                  {label === text.brokenLink
+                    ? <Link2 className="size-5 shrink-0 text-primary-deep" aria-hidden="true" />
+                    : <CircleAlert className="size-5 shrink-0 text-primary-deep" aria-hidden="true" />}
+                  {label}
+                  <ChevronRight className="ml-auto size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+          ) : null}
+
+          {step === ActionStep.Review ? (
+            <div className="mt-6 border-t border-line pt-5">
+              <p className="flex items-center gap-2 font-semibold">
+                <Flag className="size-5 shrink-0 text-primary-deep" aria-hidden="true" />{reason}
+              </p>
+              <p className="mt-3 text-product-body text-muted-foreground">{text.instructions}</p>
+              <Button asChild size="lg" className="mt-6 w-full whitespace-normal">
+                <a href={reportHref(reason)}><Mail aria-hidden="true" />{text.email}</a>
+              </Button>
+              <Button type="button" variant="outline" className="mt-3 w-full" onClick={close}>
+                {text.reviewJob}
               </Button>
             </div>
-            <div className="grid gap-2">
-              {shareUrl && shareLabel ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="w-full justify-start"
-                  onClick={() => handleSecondaryAction(handleShare)}
-                >
-                  <Share2 className="size-4" aria-hidden="true" />
-                  {shareLabel}
-                </Button>
-              ) : null}
-              {saveLabel && onToggleSaved ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="w-full justify-start"
-                  aria-pressed={isSaved}
-                  onClick={() => handleSecondaryAction(onToggleSaved)}
-                >
-                  <Bookmark className="size-4" fill={isSaved ? "currentColor" : "none"} aria-hidden="true" />
-                  {saveLabel}
-                </Button>
-              ) : null}
-              {reportLabel && reportUrl ? (
-                <Button asChild variant="ghost" className="w-full justify-start">
-                  <a href={reportUrl} onClick={() => setActionsOpen(false)}>
-                    <CircleAlert className="size-4" aria-hidden="true" />
-                    {reportLabel}
-                  </a>
-                </Button>
-              ) : null}
-            </div>
-          </div>
+          ) : null}
         </div>
-      ) : null}
-
-      <p className="sr-only" aria-live="polite" aria-atomic="true">
-        {inlineAnnouncement}
-      </p>
-    </div>
+      </dialog>
+    </>
   );
 }

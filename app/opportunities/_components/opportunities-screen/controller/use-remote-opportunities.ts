@@ -135,7 +135,7 @@ export function useRemoteOpportunities({
       setNextCursor(null);
       opportunitiesRef.current = [];
       setOpportunities([]);
-      setFacetCounts(null);
+      // Keep the available filter choices stable while new counts are loading.
       setFilteredCount(null);
       setTotalCount(null);
       setSnapshotGeneratedAt(null);

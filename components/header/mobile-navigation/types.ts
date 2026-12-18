@@ -3,6 +3,7 @@ import type { HeaderNavItem } from "../header-nav/types";
 
 export interface MobileNavigationItem extends HeaderNavItem {
   external?: boolean;
+  Icon?: import("lucide-react").LucideIcon;
 }
 
 export interface MobileNavigationGroup {

@@ -128,7 +128,7 @@ export function getActiveOpportunityFilters(
     items.push({ id: "new", kind: "new", label: "New", value: "true" });
   }
 
-  if (filters.sortOrder !== DEFAULT_FILTERS.sortOrder) {
+  if (filters.sortOrder !== DEFAULT_FILTERS.sortOrder && filters.sortOrder !== OpportunitySortOrder.Relevance) {
     items.push({
       id: `sort:${filters.sortOrder}`,
       kind: "sort",

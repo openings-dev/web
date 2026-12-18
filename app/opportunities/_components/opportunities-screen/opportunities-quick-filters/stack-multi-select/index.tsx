@@ -62,7 +62,16 @@ export function StackMultiSelect({
   }
 
   return (
-    <details ref={detailsRef} className="group relative" onToggle={handleToggle}>
+    <details ref={detailsRef} className="group relative" onToggle={handleToggle}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          event.currentTarget.open = false;
+          document.getElementById(triggerId)?.focus();
+        }
+      }}>
       <summary
         id={triggerId}
         aria-disabled={disabled || undefined}
@@ -70,7 +79,7 @@ export function StackMultiSelect({
           if (disabled) event.preventDefault();
         }}
         className={cn(
-          "flex h-[2.875rem] min-h-[2.875rem] cursor-pointer list-none items-center justify-between gap-2 rounded-control border border-control bg-surface px-3 text-sm text-foreground transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden",
+          "flex h-[54px] min-h-[54px] cursor-pointer list-none items-center justify-between gap-2 rounded-[13px] border border-control bg-paper px-4 text-[15px] font-medium text-foreground transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden",
           disabled && "pointer-events-none cursor-not-allowed bg-surface-muted opacity-50",
         )}
       >

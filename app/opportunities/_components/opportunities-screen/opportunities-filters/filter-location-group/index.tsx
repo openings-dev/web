@@ -1,3 +1,4 @@
+import { useI18n } from "@/components/providers/i18n-provider/use-i18n";
 import { Field } from "@/components/ui/field";
 import type {
   OpportunityFilterOptions,
@@ -17,7 +18,7 @@ interface FilterLocationGroupProps {
     allRegions: string;
   };
   portalContainer?: HTMLElement | null;
-  onFieldChange: (field: "region", value: string) => void;
+  onFieldChange: (field: "region" | "country", value: string) => void;
 }
 
 export function FilterLocationGroup({
@@ -28,8 +29,21 @@ export function FilterLocationGroup({
   portalContainer,
   onFieldChange,
 }: FilterLocationGroupProps): React.ReactNode {
+  const { messages } = useI18n();
+  const copy = messages.opportunities.filters;
   return (
     <FilterSection label={labels.section}>
+      <Field label={copy.countryLabel}>
+        <FilterSelect
+          locale={locale}
+          value={state.country}
+          placeholder={copy.countryPlaceholder}
+          allLabel={copy.allCountries}
+          options={options.countries}
+          portalContainer={portalContainer}
+          onValueChange={(value) => onFieldChange("country", value)}
+        />
+      </Field>
       <Field label={labels.region}>
         <FilterSelect
           locale={locale}

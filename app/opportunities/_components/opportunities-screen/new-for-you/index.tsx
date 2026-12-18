@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Sparkles, X } from "lucide-react";
+import { Bell, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/components/providers/i18n-provider/use-i18n";
 import { shouldShowNewForYou } from "./visibility";
@@ -36,16 +36,16 @@ export function NewForYou({
   }
 
   return (
-    <aside className="relative overflow-hidden rounded-card border border-primary/25 bg-primary-soft/55 p-5 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-6">
+    <aside className="relative flex flex-wrap items-center justify-between gap-2 rounded-card bg-primary-soft p-3 pr-14 @lg:p-4 @lg:pr-14">
       <div className="flex min-w-0 gap-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
-          <Sparkles className="size-5" aria-hidden="true" />
+          <Bell className="size-5" aria-hidden="true" />
         </span>
         <div className="min-w-0 pr-8 sm:pr-0">
-          <h2 className="font-display text-lg font-semibold tracking-[-0.02em] text-foreground">
+          <h2 className="font-display text-base font-semibold tracking-[-0.02em] text-foreground">
             {copy.title}
           </h2>
-          <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">
+          <p className="sr-only">
             {copy.description}
           </p>
           <p className="mt-1 text-xs leading-5 text-muted-foreground">
@@ -53,7 +53,7 @@ export function NewForYou({
           </p>
         </div>
       </div>
-      <div className="mt-4 shrink-0 sm:mt-0">
+      <div className="shrink-0">
         <Button type="button" onClick={onShowNew}>
           {copy.action}
         </Button>

@@ -73,7 +73,7 @@ export function OpportunitiesToolbar({
       : formatTemplate(toolbarMessages.pageSummary, { range: rangeLabel });
   return (
     <div className={controlBarStyles}>
-      <div className="min-w-0 space-y-1" aria-busy={isLoading}>
+      <div className="flex min-w-0 items-center gap-4" aria-busy={isLoading}>
         {isLoading ? (
           <p className="text-sm font-semibold text-foreground">
             {toolbarMessages.loading}
@@ -81,10 +81,10 @@ export function OpportunitiesToolbar({
         ) : hasLoadError ? null : (
           <>
             <p
-              className="font-tabular text-sm font-semibold text-foreground"
+              className="font-mono text-sm font-semibold text-foreground"
               aria-hidden="true"
             >
-              {pageSummary}
+              {resultCount.toLocaleString(locale)} {resultCount === 1 ? messages.profiles.openRoleSingular : messages.profiles.openRolesPlural}
             </p>
             <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
               {pageSummary}
@@ -93,9 +93,9 @@ export function OpportunitiesToolbar({
               dateTime={hasValidTimestamp && generatedAt ? generatedAt.toISOString() : undefined}
               aria-label={absoluteStatus}
               title={absoluteStatus}
-              className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"
+              className="hidden items-center gap-1.5 text-sm @min-[55rem]:inline-flex text-muted-foreground"
             >
-              <Clock3 className="size-3.5 shrink-0" aria-hidden="true" />
+              <Clock3 className="hidden size-3.5 shrink-0 @lg:block" aria-hidden="true" />
               {relativeStatus}
             </time>
           </>
@@ -106,7 +106,7 @@ export function OpportunitiesToolbar({
         <div className="flex min-w-0 flex-wrap items-center gap-2 sm:justify-end">
           {shareableDiscovery ? <ShareDiscovery /> : null}
           <div className="flex min-w-0 items-center gap-1.5 text-muted-foreground">
-            <ArrowDownUp className="size-3.5 shrink-0" aria-hidden="true" />
+            <ArrowDownUp className="hidden size-3.5 shrink-0 @lg:block" aria-hidden="true" />
             <Select
               value={sortOrder}
               onValueChange={(value) =>
@@ -117,7 +117,7 @@ export function OpportunitiesToolbar({
                 aria-label={toolbarMessages.sortPlaceholder}
                 className={cn(
                   compactSelectTriggerStyles,
-                  "h-11 min-w-32 bg-transparent px-2.5 text-xs shadow-none",
+                  "h-11 min-w-0 border-transparent bg-transparent px-1 text-sm text-muted-foreground shadow-none",
                 )}
               >
                 <SelectValue placeholder={toolbarMessages.sortPlaceholder} />
@@ -131,7 +131,7 @@ export function OpportunitiesToolbar({
             </Select>
           </div>
 
-          <span className="hidden h-5 w-px bg-line md:block" aria-hidden="true" />
+          <span className="hidden h-5 w-px bg-line @min-[45rem]:block" aria-hidden="true" />
 
           <ViewModeToggle value={viewMode} onChange={onViewModeChange} />
         </div>

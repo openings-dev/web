@@ -1,46 +1,31 @@
 import { MapPin } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import {
-  classifyOpportunityTags,
-  OPPORTUNITY_TAG_BADGE_TONES,
-} from "@/app/opportunities/_components/opportunities-screen/controller/tag-categories";
-import { canonicalTagLabel } from "@/app/opportunities/_components/opportunities-screen/controller/tag-labels";
-import { metadataRowStyles } from "@/app/opportunities/_components/opportunities-screen/styles";
-import type { OpportunityItem } from "@/app/opportunities/_components/opportunities-screen/types";
 
-interface OpportunityCardMetaProps {
-  item: OpportunityItem;
-  locale: string;
-}
+import type { OpportunityCardMetaProps } from "./types";
 
 export function OpportunityCardMeta({
-  item,
-  locale,
+  location,
+  workModels,
+  seniority,
 }: OpportunityCardMetaProps): React.ReactNode {
-  const { workModel } = classifyOpportunityTags(item.tags);
-  const structuredWorkModel = item.taxonomy?.workModels[0];
-
+  if (!location && !workModels.length && !seniority.length) return null;
   return (
-    <div className={metadataRowStyles}>
-      {structuredWorkModel ? (
-        <Badge tone="positive" size="compact">
-          {canonicalTagLabel(structuredWorkModel, structuredWorkModel, locale)}
-        </Badge>
-      ) : workModel.slice(0, 1).map((tag) => (
-        <Badge
-          key={`${tag.canonicalValue}-${tag.value}`}
-          tone={OPPORTUNITY_TAG_BADGE_TONES[tag.category]}
-          size="compact"
-        >
-          {canonicalTagLabel(tag.canonicalValue, tag.value, locale)}
-        </Badge>
-      ))}
-      {item.jobLocation?.displayText ? (
-        <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-          <MapPin className="size-4" aria-hidden="true" />
-          {item.jobLocation.displayText}
+    <div className="flex w-full min-w-0 flex-wrap items-center gap-2 text-[13px] @3xl/card:w-auto">
+      {workModels.map((value) => (
+        <span key={value} className="rounded-full bg-primary-soft px-3 py-1 font-semibold text-primary-deep">
+          {value}
         </span>
-      ) : null}
+      ))}
+      {seniority.map((value) => (
+        <span key={value} className="rounded-full bg-surface-muted px-3 py-1 font-semibold">
+          {value}
+        </span>
+      ))}
+      {location && (
+        <span className="inline-flex min-w-0 items-center gap-1 text-muted-foreground">
+          <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
+          <span className="truncate">{location}</span>
+        </span>
+      )}
     </div>
   );
 }

@@ -53,9 +53,11 @@ export function LanguageSwitcher({
       <Select value={locale} onValueChange={handleValueChange}>
         <SelectTrigger
           aria-label={ariaLabel}
-          className="min-w-[8.5rem] gap-1.5 bg-transparent px-2.5 font-medium hover:bg-surface-muted"
+          className={feedbackMode === "inline"
+            ? "min-w-[8.5rem] gap-1.5 bg-transparent px-2.5 font-medium hover:bg-surface-muted"
+            : "w-auto gap-1.5 border-transparent bg-transparent px-2 font-semibold uppercase shadow-none hover:bg-surface-muted"}
         >
-          <SelectValue placeholder={placeholder} />
+          <SelectValue placeholder={placeholder}>{feedbackMode === "inline" ? undefined : locale}</SelectValue>
         </SelectTrigger>
         <SelectContent
           className="min-w-[150px]"

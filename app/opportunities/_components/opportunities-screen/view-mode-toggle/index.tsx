@@ -18,7 +18,7 @@ export function ViewModeToggle({ value, onChange }: ViewModeToggleProps): React.
 
   return (
     <div
-      className={cn(toggleGroupStyles, "hidden md:inline-flex")}
+      className={cn(toggleGroupStyles, "hidden @min-[45rem]:inline-flex")}
       role="group"
       aria-label={viewModeMessages.ariaLabel}
     >

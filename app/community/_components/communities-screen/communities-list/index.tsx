@@ -53,12 +53,17 @@ export function CommunitiesList({
   listMessages,
   items,
   emptyReason,
+  emptyActivity,
   onClearAll,
 }: CommunitiesListProps): React.ReactNode {
   return (
     <DirectoryListShell
       listLabel={listMessages.listLabel}
-      emptyState={emptyStateFor(emptyReason, listMessages)}
+      emptyState={emptyActivity ? {
+        title: listMessages.emptyActivityTitle,
+        description: listMessages.emptyActivityDescription,
+        recoveryLabel: listMessages.clearAll,
+      } : emptyStateFor(emptyReason, listMessages)}
       items={items}
       getKey={(item) => item.repository}
       renderItem={(item) => (
@@ -69,6 +74,7 @@ export function CommunitiesList({
         />
       )}
       onRecover={
+        emptyActivity ||
         emptyReason === DirectoryEmptyReason.Query ||
         emptyReason === DirectoryEmptyReason.Geography ||
         emptyReason === DirectoryEmptyReason.Combined

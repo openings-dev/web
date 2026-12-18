@@ -20,6 +20,7 @@ export interface CommunitiesListProps {
   locale: string;
   listMessages: CommunityListMessages;
   items: CommunitySummary[];
+  emptyActivity: boolean;
   emptyReason: import("@/app/_components/directory/types").DirectoryEmptyReason;
   onClearAll: () => void;
 }

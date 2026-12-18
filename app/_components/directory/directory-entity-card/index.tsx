@@ -1,27 +1,7 @@
 import Link from "next/link";
-import { ArrowUpRight, BriefcaseBusiness } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-import type React from "react";
+import { ArrowUpRight } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
-
-interface DirectoryEntityDetail {
-  id?: string;
-  icon: LucideIcon;
-  label: React.ReactNode;
-  value: React.ReactNode;
-  dateTime?: string;
-}
-
-interface DirectoryEntityCardProps {
-  href: string;
-  avatarUrl: string;
-  avatarFallback: string;
-  title: string;
-  subtitle: string;
-  details: DirectoryEntityDetail[];
-  opportunitiesLabel: React.ReactNode;
-  actionLabel: React.ReactNode;
-}
+import type { DirectoryEntityCardProps } from "./types";
 
 export function DirectoryEntityCard({
   href,
@@ -30,63 +10,56 @@ export function DirectoryEntityCard({
   title,
   subtitle,
   details,
+  opportunitiesCount,
   opportunitiesLabel,
   actionLabel,
 }: DirectoryEntityCardProps): React.ReactNode {
   return (
     <Link
       href={href}
-      className="group flex h-full min-h-64 flex-col rounded-card border border-line bg-surface p-5 transition-colors hover:border-primary/25 hover:bg-primary-soft/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      className="grid h-full min-h-[6.4375rem] grid-cols-[auto_minmax(0,1fr)_auto] content-start gap-x-3 gap-y-3 rounded-floating border border-line bg-paper p-4.5 transition-colors hover:border-primary-deep hover:bg-primary-soft/35 md:min-h-[13.375rem] md:gap-x-4 md:gap-y-0 md:px-5 md:py-5.5"
     >
-      <div className="flex min-w-0 items-center gap-3.5">
-        <Avatar
-          src={avatarUrl}
-          fallback={avatarFallback}
-          width={48}
-          height={48}
-          className="size-12 border-primary/20 bg-primary-soft text-xl"
-        />
-
-        <div className="min-w-0">
-          <h2 className="font-display text-card-title font-semibold tracking-[-0.025em] text-foreground [overflow-wrap:anywhere]">
-            {title}
-          </h2>
-          <p className="font-mono mt-1 text-technical text-muted-foreground [overflow-wrap:anywhere]">
-            {subtitle}
-          </p>
-        </div>
+      <Avatar
+        src={avatarUrl}
+        fallback={avatarFallback}
+        width={52}
+        height={52}
+        className="size-9 border-0 bg-primary-soft text-sm max-md:row-span-2 md:size-13"
+      />
+      <div className="min-w-0 [overflow-wrap:anywhere]">
+        <h2 className="font-display text-base font-semibold text-foreground md:text-[1.1875rem]/7">
+          {title}
+        </h2>
+        <p className="mt-1 text-sm font-medium text-muted-foreground max-md:sr-only">
+          {subtitle}
+        </p>
       </div>
+      <ArrowUpRight className="size-5 text-primary-deep" aria-hidden="true" />
+      <span className="sr-only">{actionLabel}</span>
 
-      <div className="mt-5 flex items-center gap-2 text-sm font-semibold text-primary-deep">
-        <BriefcaseBusiness className="size-4" aria-hidden="true" />
-        <span className="font-tabular">{opportunitiesLabel}</span>
+      <div className="col-span-2 col-start-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-muted-foreground max-[360px]:gap-x-1.5 max-[360px]:text-[0.8125rem] md:col-span-full md:mt-9 md:justify-between md:border-t md:border-line md:pt-5">
+        <span className="md:text-base">
+          {opportunitiesCount ? (
+            <span className="md:mr-1 md:text-4xl md:font-semibold md:tracking-[-0.036em] md:text-foreground">
+              {opportunitiesCount}{" "}
+            </span>
+          ) : null}
+          {opportunitiesLabel}
+        </span>
+        {details.map((detail) => (
+          detail.dateTime ? (
+            <span key={detail.dateTime} className="font-medium">
+              <span aria-hidden="true" className="md:hidden">· </span>
+              <span className="md:sr-only">{detail.label} </span>
+              <time dateTime={detail.dateTime}>{detail.value}</time>
+            </span>
+          ) : (
+            <span key={detail.id} className="sr-only">
+              {detail.label} {detail.value}
+            </span>
+          )
+        ))}
       </div>
-
-      {details.length > 0 ? (
-        <dl className="mt-4 grid gap-2.5 text-metadata text-muted-foreground">
-          {details.map((detail, index) => (
-            <div
-              key={detail.id ?? index}
-              className="grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-2"
-            >
-              <detail.icon className="mt-0.5 size-3.5" aria-hidden="true" />
-              <div className="min-w-0">
-                <dt className="sr-only">{detail.label}</dt>
-                <dd className="[overflow-wrap:anywhere]">
-                  {detail.dateTime ? (
-                    <time dateTime={detail.dateTime}>{detail.value}</time>
-                  ) : detail.value}
-                </dd>
-              </div>
-            </div>
-          ))}
-        </dl>
-      ) : null}
-
-      <span className="mt-auto flex min-h-11 items-end justify-between gap-3 border-t border-line pt-4 text-sm font-semibold text-foreground transition-colors group-hover:text-primary-deep">
-        {actionLabel}
-        <ArrowUpRight className="mb-0.5 size-4 shrink-0" aria-hidden="true" />
-      </span>
     </Link>
   );
 }

@@ -22,4 +22,13 @@ assert.deepEqual(Object.keys(parsed.saved), ["a"]);
 assert.deepEqual(Object.keys(parsed.viewed), ["b"]);
 assert.deepEqual(parsed.preferences.technologies, ["react"]);
 
+// Empty criteria explicitly follow all jobs. Missing or invalid criteria do not opt in.
+for (const query of ["", "technologies=react&workModels=remote", null, false, 42]) {
+  const snapshot = candidateState.parseCandidateState(JSON.stringify({
+    ...parsed, preferences: { ...parsed.preferences, followedSearch: query },
+  }));
+  assert.equal(snapshot.preferences.followedSearch, typeof query === "string" ? query : undefined);
+  assert.deepEqual(snapshot.saved, parsed.saved);
+  assert.deepEqual(snapshot.viewed, parsed.viewed);
+}
 console.log("Local candidate state contract is valid.");

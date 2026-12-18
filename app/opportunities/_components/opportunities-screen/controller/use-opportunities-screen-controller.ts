@@ -3,7 +3,6 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useI18n } from "@/components/providers/i18n-provider/use-i18n";
 import { ALL_FILTER_VALUE, DEFAULT_FILTERS } from "./defaults";
 import { buildServerFilters } from "./server-filters";
-import { normalizeFilterDependencies } from "./filter-dependencies";
 import { normalizeForcedAuthor } from "./normalize-forced-author";
 import { useRepositoryFilterRegistry } from "./repository-filter-registry";
 import { useDerivedOpportunities } from "./use-derived-opportunities";
@@ -20,7 +19,6 @@ import {
   normalizeSelectedOpportunityId,
   profileScopeFromScreenProps,
 } from "./profile-summary";
-import { focusOpportunityResults } from "@/app/opportunities/_components/opportunities-screen/opportunity-card/trigger-contract";
 import { useLocalDiscovery } from "./use-local-discovery";
 import { useDiscoveryTelemetry } from "./use-discovery-telemetry";
 import type { OpportunityFiltersState } from "../types";
@@ -55,6 +53,10 @@ export function useOpportunitiesScreenController({
     registry: repositoryRegistry.registry,
     resetSuccessMessage: opportunitiesMessages.feedback.filtersReset,
   });
+  // Saving or viewing a job only changes results inside the corresponding list.
+  const included = filters.savedOnly ? localDiscovery.savedIds : undefined;
+  const excluded = filters.newOnly ? localDiscovery.viewedIds : undefined;
+  const createdAfter = filters.newOnly ? localDiscovery.previousVisitAt : null;
   const serverFilters = React.useMemo(
     () =>
       buildServerFilters(
@@ -79,10 +81,10 @@ export function useOpportunitiesScreenController({
         normalizedForcedAuthor,
         repositoryRegistry.registry,
         {
-          includedIds: filters.savedOnly ? [...localDiscovery.savedIds] : [],
+          includedIds: included ? [...included] : [],
           includedIdsActive: filters.savedOnly,
-          excludedIds: filters.newOnly ? [...localDiscovery.viewedIds] : [],
-          createdAfter: filters.newOnly ? localDiscovery.previousVisitAt : null,
+          excludedIds: excluded ? [...excluded] : [],
+          createdAfter,
         },
       ),
     [
@@ -103,10 +105,9 @@ export function useOpportunitiesScreenController({
       filters.workModels,
       normalizedForcedAuthor,
       normalizedForcedRepository,
-      localDiscovery.previousVisitAt,
-      localDiscovery.savedIds,
-      localDiscovery.viewedIds,
-      filters.newOnly,
+      included,
+      excluded,
+      createdAfter,
       filters.savedOnly,
       repositoryRegistry.registry,
     ],
@@ -126,9 +127,8 @@ export function useOpportunitiesScreenController({
     replaceOpportunityUrl(nextSearch ? `${pathname}?${nextSearch}` : pathname);
   }, [pathname, searchParams, setSelectedOpportunityId]);
   const handleBeforeReload = React.useCallback(() => {
-    setSelectedOpportunityId(null);
     setFilters((previous) => (previous.page === 1 ? previous : { ...previous, page: 1 }));
-  }, [setFilters, setSelectedOpportunityId]);
+  }, [setFilters]);
   const remote = useRemoteOpportunities({
     serverFilters,
     enabled: !repositoryRegistry.isLoading,
@@ -160,10 +160,11 @@ export function useOpportunitiesScreenController({
       field: Field,
       value: OpportunityFiltersState[Field],
     ) => {
+      if (selectedOpportunityId) closeSelectedOpportunity();
       discoveryTelemetry.trackFilter(field, value);
       handleFieldChange(field, value);
     },
-    [discoveryTelemetry, handleFieldChange],
+    [closeSelectedOpportunity, discoveryTelemetry, handleFieldChange, selectedOpportunityId],
   );
   const {
     selectedOpportunity,
@@ -224,7 +225,7 @@ export function useOpportunitiesScreenController({
       ? ALL_FILTER_VALUE
       : DEFAULT_FILTERS.country,
   });
-  const hasMore = !remote.hasLoadMoreError &&
+  const hasMore = (!filters.newOnly || Boolean(localDiscovery.previousVisitAt)) && !remote.hasLoadMoreError &&
     (derived.currentPage < derived.totalPages || remote.hasMoreRemote);
   const handleLoadMore = useLoadMoreHandler({
     currentPage: derived.currentPage,
@@ -254,7 +255,10 @@ export function useOpportunitiesScreenController({
     handleSearchSubmitted: discoveryTelemetry.trackSearch,
     handleToggleTag,
     handleToggleAuthor,
-    handleClearFilters,
+    handleClearFilters: (options?: { announce?: boolean }) => {
+      if (selectedOpportunityId) closeSelectedOpportunity();
+      handleClearFilters(options);
+    },
     handleLoadMore,
     hasMore,
     hasLoadMoreError: remote.hasLoadMoreError,
@@ -278,63 +282,5 @@ export function useOpportunitiesScreenController({
     setSelectedOpportunityId,
     closeSelectedOpportunity,
     comparisonItems: localDiscovery.comparisonItems,
-    onCommunitySelect: (repository: string) => {
-      if (
-        normalizedForcedRepository &&
-        repository === normalizedForcedRepository
-      ) {
-        return;
-      }
-
-      closeSelectedOpportunity();
-      focusOpportunityResults();
-      setFilters((previous) =>
-        normalizeFilterDependencies(
-          {
-            ...DEFAULT_FILTERS,
-            repository,
-            country: normalizedForcedAuthor || normalizedForcedRepository
-              ? ALL_FILTER_VALUE
-              : DEFAULT_FILTERS.country,
-            authors: normalizedForcedAuthor ? [normalizedForcedAuthor] : [],
-            viewMode: previous.viewMode,
-          },
-          repositoryRegistry.registry,
-          {
-            allowLocationWithRepository: Boolean(normalizedForcedRepository),
-          },
-        ),
-      );
-    },
-    onAuthorSelect: (authorHandle: string) => {
-      const normalizedAuthorHandle = normalizeForcedAuthor(authorHandle);
-
-      if (
-        normalizedForcedAuthor &&
-        normalizedAuthorHandle === normalizedForcedAuthor
-      ) {
-        return;
-      }
-
-      closeSelectedOpportunity();
-      focusOpportunityResults();
-      setFilters((previous) =>
-        normalizeFilterDependencies(
-          {
-            ...DEFAULT_FILTERS,
-            repository: normalizedForcedRepository ?? DEFAULT_FILTERS.repository,
-            country: normalizedForcedAuthor || normalizedForcedRepository
-              ? ALL_FILTER_VALUE
-              : DEFAULT_FILTERS.country,
-            authors: normalizedAuthorHandle ? [normalizedAuthorHandle] : [],
-            viewMode: previous.viewMode,
-          },
-          repositoryRegistry.registry,
-          {
-            allowLocationWithRepository: Boolean(normalizedForcedRepository),
-          },
-        ),
-      );
-    },
   };
 }

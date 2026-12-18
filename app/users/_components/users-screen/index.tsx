@@ -15,6 +15,7 @@ import { useLocationFilters } from "@/app/_components/location-filters/use-locat
 import { useI18n } from "@/components/providers/i18n-provider/use-i18n";
 import { normalizeDirectoryQuery } from "@/lib/opportunities/summary-helpers";
 import { formatTemplate } from "@/lib/utils/format-template";
+import { localizedRegionName } from "@/lib/utils/localized-region-name";
 import { UsersList } from "./users-list";
 import type { UsersScreenProps } from "./types";
 
@@ -29,6 +30,7 @@ export function UsersScreen({
     regionOptions,
     countryOptions,
     filteredItems,
+    activeFilters,
     hasActiveFilters: hasGeography,
     handleRegionChange,
     handleCountryChange,
@@ -83,7 +85,6 @@ export function UsersScreen({
 
   return (
     <DirectoryScreenLayout
-      kicker={copy.header.kicker}
       title={copy.header.title}
       description={copy.header.description}
       discovery={(
@@ -98,6 +99,7 @@ export function UsersScreen({
           sortRecent={copy.filters.sortRecent}
           sortName={copy.filters.sortName}
           resultSummary={sourceUnavailable ? undefined : resultSummary}
+          selectedLocation={activeFilters.map(({ value }) => localizedRegionName(value, locale)).join(", ")}
           clearLabel={copy.filters.clear}
           hasActiveFilters={hasQuery || hasGeography}
           onQueryChange={setQuery}

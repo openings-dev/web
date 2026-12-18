@@ -41,7 +41,7 @@ export function AndroidAppPromotion(): React.ReactNode {
     <aside
       data-android-app-promotion
       aria-labelledby="android-app-promotion-title"
-      className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto max-h-[calc(100dvh-1.5rem-env(safe-area-inset-bottom))] max-w-sm overflow-x-hidden overflow-y-auto rounded-floating border border-primary/25 bg-primary p-4 text-primary-foreground shadow-floating-lg sm:inset-x-auto sm:right-6"
+      className="mx-auto my-8 flex max-h-[calc(100dvh-1.5rem-env(safe-area-inset-bottom))] w-[calc(100%-2.5rem)] max-w-[79rem] flex-wrap items-center justify-between gap-x-6 overflow-x-hidden overflow-y-auto rounded-card border border-line bg-primary-soft px-6 pt-3 pb-6 text-foreground sm:px-8 [&>div:first-child]:mt-4"
     >
       <div className="flex gap-3">
         <div className="flex size-10 shrink-0 items-center justify-center rounded-control bg-primary-foreground/10">

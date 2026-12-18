@@ -4,6 +4,8 @@ export const LEGACY_LAST_VISIT_STORAGE_KEY = "openings.last-visit.v1";
 export const LEGACY_PREFERENCES_STORAGE_KEY = "openings.discovery.preferences.v1";
 
 export interface CandidatePreferences {
+  /** Explicitly followed criteria, encoded with the public discovery query format. */
+  followedSearch?: string;
   country?: string;
   workModels?: string[];
   technologies?: string[];
@@ -46,6 +48,7 @@ function preferences(value: unknown): CandidatePreferences {
   if (!value || typeof value !== "object") return {};
   const candidate = value as Record<string, unknown>;
   return {
+    ...(typeof candidate.followedSearch === "string" ? { followedSearch: candidate.followedSearch } : {}),
     ...(typeof candidate.country === "string" ? { country: candidate.country } : {}),
     ...(stringList(candidate.workModels) ? { workModels: stringList(candidate.workModels) } : {}),
     ...(stringList(candidate.technologies) ? { technologies: stringList(candidate.technologies) } : {}),

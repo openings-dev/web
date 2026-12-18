@@ -13,7 +13,6 @@ import {
 import type { OpportunityFiltersState } from "@/app/opportunities/_components/opportunities-screen/types";
 import {
   readCandidatePreferences,
-  writeCandidatePreferences,
 } from "@/lib/opportunities/local-candidate-state";
 
 interface UseFiltersStateParams {
@@ -24,34 +23,18 @@ interface UseFiltersStateParams {
   resetSuccessMessage: string;
 }
 
-const FILTER_QUERY_KEYS = Object.values(OPPORTUNITY_QUERY_KEYS)
-  .filter((key) => key !== OPPORTUNITY_QUERY_KEYS.selectedOpportunity);
-
-function persistedPreferences() {
-  if (typeof window === "undefined") return null;
-  try {
-    const value = readCandidatePreferences();
-    return value && typeof value === "object" ? value as Partial<OpportunityFiltersState> : null;
-  } catch {
-    return null;
-  }
-}
-
 function resolveFiltersFromParams(params: UseFiltersStateParams, includePreferences = true) {
   const searchParams = new URLSearchParams(params.searchParamsValue);
   const parsed = parseFiltersFromSearchParams(searchParams);
-  const hasExplicitFilters = FILTER_QUERY_KEYS.some((key) => searchParams.has(key));
-  const preferences = includePreferences && !hasExplicitFilters
-    ? persistedPreferences()
-    : null;
-  if (preferences) {
-    if (!searchParams.has(OPPORTUNITY_QUERY_KEYS.country) && typeof preferences.country === "string") {
-      parsed.country = preferences.country;
-    }
-    for (const key of ["workModels", "technologies", "seniority"] as const) {
-      if (!searchParams.has(OPPORTUNITY_QUERY_KEYS[key]) && Array.isArray(preferences[key])) {
-        parsed[key] = preferences[key] as string[];
-      }
+  const hasExplicitCriteria = Object.values(OPPORTUNITY_QUERY_KEYS).some((key) =>
+    key !== OPPORTUNITY_QUERY_KEYS.newOnly && searchParams.has(key),
+  );
+  if (includePreferences && !hasExplicitCriteria && parsed.newOnly && searchParams.get("follow") === "true") {
+    const followed = readCandidatePreferences().followedSearch;
+    if (followed !== undefined) {
+      Object.assign(parsed, parseFiltersFromSearchParams(new URLSearchParams(followed)), {
+        savedOnly: false, newOnly: true, page: 1,
+      });
     }
   }
   if (params.forcedRepository) parsed.repository = params.forcedRepository;
@@ -107,7 +90,6 @@ export function useFiltersState(params: UseFiltersStateParams) {
   const [filters, setFilters] = React.useState<OpportunityFiltersState>(() =>
     resolveFiltersFromParams(params, false),
   );
-  const [preferencesHydrated, setPreferencesHydrated] = React.useState(false);
   const [appliedSearchParamsValue, setAppliedSearchParamsValue] =
     React.useState(searchParamsValue);
   const isApplyingUrlFilters =
@@ -127,27 +109,12 @@ export function useFiltersState(params: UseFiltersStateParams) {
       if (!isCurrent) return;
       setAppliedSearchParamsValue(searchParamsValue);
       setFilters((previous) => (filtersAreEqual(previous, next) ? previous : next));
-      setPreferencesHydrated(true);
     });
 
     return () => {
       isCurrent = false;
     };
   }, [forcedAuthor, forcedRepository, registry, resetSuccessMessage, searchParamsValue]);
-
-  React.useEffect(() => {
-    if (!preferencesHydrated) return;
-    try {
-      writeCandidatePreferences({
-        country: filters.country,
-        workModels: filters.workModels,
-        technologies: filters.technologies,
-        seniority: filters.seniority,
-      });
-    } catch {
-      // Filtering remains available when storage is blocked or full.
-    }
-  }, [filters.country, filters.seniority, filters.technologies, filters.workModels, preferencesHydrated]);
 
   const handleFieldChange = React.useMemo(
     () =>

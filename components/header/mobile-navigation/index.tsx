@@ -33,13 +33,14 @@ function MobileNavigationLink({
   const internal = item.href.startsWith("/");
   const active = internal && isActivePath(pathname, item.href);
   const className = cn(
-    "relative flex min-h-11 min-w-0 items-center gap-2 rounded-control px-3 text-sm font-medium transition-colors before:absolute before:bottom-2.5 before:left-0 before:top-2.5 before:w-0.5 before:rounded-full before:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+    "relative flex min-h-12 min-w-0 items-center gap-3 rounded-control px-3 text-sm font-medium transition-colors before:absolute before:bottom-2.5 before:left-0 before:top-2.5 before:w-0.5 before:rounded-full before:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
     active
       ? "bg-primary-soft font-semibold text-primary-deep before:opacity-100"
       : "text-muted-foreground before:opacity-0 hover:bg-surface-muted hover:text-foreground",
   );
   const content = (
     <>
+      {item.Icon && <item.Icon className="size-5 shrink-0 text-primary-deep" aria-hidden="true" />}
       <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{item.label}</span>
       {item.external ? (
         <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
@@ -108,11 +109,6 @@ export function MobileNavigation({
     const documentElementOverflow = document.documentElement.style.overflow;
     const bodyOverflow = document.body.style.overflow;
     const trigger = triggerRef.current;
-    const desktopQuery = window.matchMedia("(min-width: 1280px)");
-    const handleDesktopBreakpoint = (event: MediaQueryListEvent) => {
-      if (event.matches) setOpen(false);
-    };
-    desktopQuery.addEventListener("change", handleDesktopBreakpoint);
     document.documentElement.style.overflow = "hidden";
     document.body.style.overflow = "hidden";
     if (!dialog.open) dialog.showModal();
@@ -123,7 +119,6 @@ export function MobileNavigation({
 
     return () => {
       window.cancelAnimationFrame(frameId);
-      desktopQuery.removeEventListener("change", handleDesktopBreakpoint);
       if (dialog.open) dialog.close();
       document.documentElement.style.overflow = documentElementOverflow;
       document.body.style.overflow = bodyOverflow;
@@ -134,7 +129,7 @@ export function MobileNavigation({
   const close = React.useCallback(() => setOpen(false), []);
 
   return (
-    <div className="xl:hidden">
+    <div>
       <Button
         ref={triggerRef}
         type="button"
@@ -195,16 +190,16 @@ export function MobileNavigation({
             })}
           </nav>
           <footer className="space-y-3 border-t border-line bg-surface p-4">
-            <section className="rounded-card border border-primary/40 bg-primary-soft p-4">
+            <section className="rounded-card bg-night p-3">
               <div className="flex items-start gap-3">
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
                   <Star className="size-4" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 space-y-1">
-                  <h2 className="text-sm font-semibold text-foreground">
+                  <h2 className="text-sm font-semibold text-night-foreground">
                     {githubStar.title}
                   </h2>
-                  <p className="text-xs leading-5 text-muted-foreground">
+                  <p className="text-xs leading-5 text-night-muted-foreground">
                     {githubStar.description}
                   </p>
                 </div>
@@ -214,7 +209,7 @@ export function MobileNavigation({
                   href={githubStar.href}
                   target="_blank"
                   rel="noreferrer"
-                  aria-label={githubStar.ariaLabel}
+                  title={githubStar.ariaLabel}
                 >
                   <Star className="size-4" aria-hidden="true" />
                   {githubStar.action}

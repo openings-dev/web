@@ -1,17 +1,15 @@
 "use client";
 
+import { localizedRegionName } from "@/lib/utils/localized-region-name";
 import * as React from "react";
 import { Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useI18n } from "@/components/providers/i18n-provider/use-i18n";
-import type { StaticCommunityStatus, StaticCommunityStatusHistory, StaticCommunityStatusItem } from "@/lib/opportunities/api-types";
+import type { StaticCommunityStatusItem } from "@/lib/opportunities/api-types";
 import { StatusTelemetry } from "../status-telemetry";
 import { StatusHistory } from "../status-history";
-
-interface StatusScreenProps {
-  status: StaticCommunityStatus | null;
-  history: StaticCommunityStatusHistory | null;
-}
+import { StatusSummary } from "./status-summary";
+import { StatusSort, type StatusScreenProps } from "./types";
 
 export function StatusScreen({ status, history }: StatusScreenProps): React.ReactNode {
   const { locale, messages } = useI18n();
@@ -24,76 +22,99 @@ export function StatusScreen({ status, history }: StatusScreenProps): React.Reac
   const date = React.useCallback((value: string | null) =>
     value ? formatter.format(new Date(value)) : copy.unavailable, [copy.unavailable, formatter]);
   const [query, setQuery] = React.useState("");
-  const [sort, setSort] = React.useState<"community" | "state" | "sync" | "jobs" | "post">("community");
+  const [sort, setSort] = React.useState(StatusSort.Community);
+  const sortLabels = {
+    [StatusSort.Community]: copy.community,
+    [StatusSort.State]: copy.state,
+    [StatusSort.Sync]: copy.lastSync,
+    [StatusSort.Jobs]: copy.openJobs,
+    [StatusSort.Post]: copy.lastPost,
+  };
   const visibleItems = React.useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase(locale);
     const items = status?.items.filter((item) => !normalized ||
-      `${item.name} ${item.repository} ${item.country} ${item.region}`.toLocaleLowerCase(locale).includes(normalized)) ?? [];
+      [
+        item.name, item.repository, item.country, item.region,
+        localizedRegionName(item.countryCode, locale),
+        localizedRegionName(item.region, locale),
+      ].join(" ").toLocaleLowerCase(locale).includes(normalized)) ?? [];
     const timestamp = (value: string | null) => Number.isFinite(Date.parse(value ?? "")) ? Date.parse(value ?? "") : -1;
     return [...items].sort((left, right) => {
-      if (sort === "state") return left.state.localeCompare(right.state) || left.repository.localeCompare(right.repository);
-      if (sort === "sync") return timestamp(right.lastSuccessfulSyncAt) - timestamp(left.lastSuccessfulSyncAt) || left.repository.localeCompare(right.repository);
-      if (sort === "jobs") return right.openOpportunities - left.openOpportunities || left.repository.localeCompare(right.repository);
-      if (sort === "post") return timestamp(right.lastPostedAt) - timestamp(left.lastPostedAt) || left.repository.localeCompare(right.repository);
+      if (sort === StatusSort.State) return left.state.localeCompare(right.state) || left.repository.localeCompare(right.repository);
+      if (sort === StatusSort.Sync) return timestamp(right.lastSuccessfulSyncAt) - timestamp(left.lastSuccessfulSyncAt) || left.repository.localeCompare(right.repository);
+      if (sort === StatusSort.Jobs) return right.openOpportunities - left.openOpportunities || left.repository.localeCompare(right.repository);
+      if (sort === StatusSort.Post) return timestamp(right.lastPostedAt) - timestamp(left.lastPostedAt) || left.repository.localeCompare(right.repository);
       return left.repository.localeCompare(right.repository);
     });
   }, [locale, query, sort, status]);
   const statusBadge = (item: StaticCommunityStatusItem) => (
-    <Badge tone={item.state === "healthy" ? "positive" : item.state === "error" ? "neutral" : "informational"}>
+    <Badge tone={item.state === "healthy" ? "positive" : item.state === "error" ? "warning" : "informational"}>
       {copy.states[item.state]}
     </Badge>
   );
 
   return (
-    <section className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+    <section className="mx-auto w-full max-w-[83rem] px-5 pt-6.5 pb-16 sm:px-6 md:pt-11 lg:px-8">
       <StatusTelemetry health={!status ? "unavailable" : status.totals.errors > 0 ? "partial" : "healthy"} />
-      <header className="max-w-3xl">
-        <p className="text-label font-semibold text-primary-deep">{copy.kicker}</p>
-        <h1 className="font-display mt-3 text-[clamp(2.4rem,5vw,4rem)] font-semibold leading-[1.04] tracking-[-0.045em]">{copy.title}</h1>
-        <p className="mt-4 text-base leading-7 text-muted-foreground">{copy.description}</p>
+      <header className="mb-7 md:mb-9">
+        <h1 className="font-display text-[1.9375rem]/[1.22] font-semibold tracking-[-0.036em] md:text-[2.875rem]/[1.15]">
+          {copy.title}
+        </h1>
+        {status ? (
+          <p className="mt-3 text-[0.9375rem]/[1.45] text-muted-foreground md:text-lg/[1.45]">
+            {copy.generatedAt}{" "}
+            <time dateTime={status.generatedAt}>
+              {new Intl.DateTimeFormat(locale, {
+                dateStyle: "long",
+                timeStyle: "short",
+                timeZone: "UTC",
+              }).format(new Date(status.generatedAt))} UTC
+            </time>
+          </p>
+        ) : null}
       </header>
       {!status ? (
         <p className="mt-10 rounded-card border border-line bg-surface-muted p-6 text-sm text-muted-foreground" role="alert">{copy.loadError}</p>
       ) : (
         <>
-          <dl className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              [copy.communities, status.totals.communities],
-              [copy.healthy, status.totals.healthy],
-              [copy.noOpenings, status.totals.noOpenings],
-              [copy.errors, status.totals.errors],
-            ].map(([label, value]) => (
-              <div key={String(label)} className="border-t border-line pt-4">
-                <dt className="text-xs text-muted-foreground">{label}</dt>
-                <dd className="mt-1 text-2xl font-semibold">{Number(value).toLocaleString(locale)}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="mt-8 text-xs text-muted-foreground">{copy.generatedAt}: {date(status.generatedAt)}</p>
-          <StatusHistory history={history} locale={locale} copy={copy.history} />
-          <div className="mt-6 flex flex-col gap-3 rounded-card border border-line bg-paper p-4 sm:flex-row sm:items-end sm:justify-between">
-            <label className="grid flex-1 gap-1.5 text-xs font-semibold text-muted-foreground">
+          <StatusSummary status={status} />
+
+          <h2 className="font-display mt-14 border-t border-line pt-10 text-2xl font-semibold">
+            {copy.communities} ({status.totals.communities.toLocaleString(locale)})
+          </h2>
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">{copy.description}</p>
+          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_minmax(15rem,35%)] md:items-end">
+            <label className="grid min-w-0 gap-1.5 text-xs font-semibold text-muted-foreground">
               {copy.searchLabel}
               <span className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2" aria-hidden="true" />
-                <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={copy.searchPlaceholder}
-                  className="min-h-11 w-full rounded-control border border-control bg-surface pl-9 pr-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring" />
+                <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2" aria-hidden="true" />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder={copy.searchPlaceholder}
+                  className="min-h-13 w-full rounded-control border border-control bg-paper pr-3 pl-12 text-base font-normal text-foreground placeholder:text-muted-foreground"
+                />
               </span>
             </label>
-            <label className="grid gap-1.5 text-xs font-semibold text-muted-foreground">
+            <label className="grid min-w-0 gap-1.5 text-xs font-semibold text-muted-foreground">
               {copy.sortLabel}
-              <select value={sort} onChange={(event) => setSort(event.target.value as typeof sort)}
-                className="min-h-11 rounded-control border border-control bg-surface px-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring">
-                <option value="community">{copy.community}</option>
-                <option value="state">{copy.state}</option>
-                <option value="sync">{copy.lastSync}</option>
-                <option value="jobs">{copy.openJobs}</option>
-                <option value="post">{copy.lastPost}</option>
+              <select
+                value={sort}
+                onChange={(event) => {
+                  const choice = Object.values(StatusSort).find((value) => value === event.target.value);
+                  if (choice) setSort(choice);
+                }}
+                className="min-h-13 w-full min-w-0 rounded-control border border-control bg-paper px-3 text-[0.9375rem] text-foreground"
+              >
+                {Object.values(StatusSort).map((value) => (
+                  <option key={value} value={value}>{sortLabels[value]}</option>
+                ))}
               </select>
             </label>
           </div>
-          <p className="mt-3 text-xs text-muted-foreground" role="status">{visibleItems.length.toLocaleString(locale)} {copy.communities.toLocaleLowerCase(locale)}</p>
-          <div className="mt-4 hidden overflow-x-auto rounded-card border border-line bg-paper md:block">
+          <p className="mt-3 text-xs text-muted-foreground" role="status">{visibleItems.length.toLocaleString(locale)} {visibleItems.length === 1 ? copy.community : copy.communities}</p>
+          <div className="mt-4 hidden overflow-x-auto rounded-card border border-line bg-paper lg:block">
             <table className="w-full min-w-[52rem] border-collapse text-left text-sm">
               <thead className="bg-surface-muted text-xs text-muted-foreground">
                 <tr>{[copy.community, copy.state, copy.lastSync, copy.openJobs, copy.lastPost].map((label) => <th key={label} className="px-4 py-3 font-semibold">{label}</th>)}</tr>
@@ -111,9 +132,9 @@ export function StatusScreen({ status, history }: StatusScreenProps): React.Reac
               </tbody>
             </table>
           </div>
-          <ul className="mt-4 grid gap-3 md:hidden">
+          <ul className="mt-4 grid gap-3 lg:hidden">
             {visibleItems.map((item) => (
-              <li key={item.repository} className="rounded-card border border-line bg-paper p-4">
+              <li key={item.repository} className="min-w-0 rounded-card border border-line bg-paper p-4 [overflow-wrap:anywhere]">
                 <a href={item.repositoryUrl} target="_blank" rel="noreferrer" className="font-semibold text-primary-deep hover:underline">{item.repository}</a>
                 <dl className="mt-4 grid gap-3 text-sm">
                   {[
@@ -122,7 +143,7 @@ export function StatusScreen({ status, history }: StatusScreenProps): React.Reac
                     [copy.openJobs, item.openOpportunities.toLocaleString(locale)],
                     [copy.lastPost, date(item.lastPostedAt)],
                   ].map(([label, value]) => (
-                    <div key={String(label)} className="grid grid-cols-[minmax(7rem,0.45fr)_minmax(0,1fr)] gap-3 border-t border-line pt-3 first:border-0 first:pt-0">
+                    <div key={String(label)} className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)] gap-3 border-t border-line pt-3 first:border-0 first:pt-0">
                       <dt className="text-xs font-semibold text-muted-foreground">{label}</dt>
                       <dd className="min-w-0 text-foreground">{value}</dd>
                     </div>
@@ -131,6 +152,7 @@ export function StatusScreen({ status, history }: StatusScreenProps): React.Reac
               </li>
             ))}
           </ul>
+          <StatusHistory history={history} locale={locale} copy={copy.history} />
         </>
       )}
     </section>

@@ -60,8 +60,8 @@ export default async function LocalizedHomePage({
   return (
     <I18nProvider initialLocale={page.locale}>
       <LocaleRouteSync locale={page.locale} />
-      <HomeHero />
       <DeferredHomeOpportunities />
+      <HomeHero />
     </I18nProvider>
   );
 }

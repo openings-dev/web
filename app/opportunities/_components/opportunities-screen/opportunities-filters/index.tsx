@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { SlidersHorizontal, X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/components/providers/i18n-provider/use-i18n";
 import { formatTemplate } from "@/lib/utils/format-template";
@@ -36,9 +36,7 @@ export function OpportunitiesFilters(props: OpportunitiesFiltersProps): React.Re
       return;
     }
 
-    const previouslyFocused = document.activeElement instanceof HTMLElement
-      ? document.activeElement
-      : null;
+    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const documentElementOverflow = document.documentElement.style.overflow;
     const bodyOverflow = document.body.style.overflow;
     document.documentElement.style.overflow = "hidden";
@@ -63,7 +61,7 @@ export function OpportunitiesFilters(props: OpportunitiesFiltersProps): React.Re
       id={ADVANCED_FILTERS_DIALOG_ID}
       ref={setDialogElement}
       aria-labelledby="advanced-filters-title"
-      className="m-auto w-[min(60rem,calc(100%-2rem))] overflow-visible bg-transparent p-0 text-foreground backdrop:bg-overlay backdrop:backdrop-blur-[2px] max-sm:w-[calc(100%-1rem)]"
+      className="m-auto w-[min(33rem,calc(100%-2rem))] max-w-none overflow-visible bg-transparent p-0 text-foreground backdrop:bg-overlay max-sm:mb-0 max-sm:w-full"
       onCancel={(event) => {
         event.preventDefault();
         onOpenChange(false);
@@ -73,23 +71,65 @@ export function OpportunitiesFilters(props: OpportunitiesFiltersProps): React.Re
         if (event.target === event.currentTarget) onOpenChange(false);
       }}
     >
-      <div className="flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden rounded-floating border border-line bg-surface-elevated shadow-floating-lg max-sm:h-[calc(100dvh-1rem)] max-sm:max-h-none">
-        <header className="flex items-start justify-between gap-6 border-b border-line bg-surface-elevated px-5 py-4 sm:px-7 sm:py-5">
-          <div>
-            <div className="mb-2 flex items-center gap-2 text-label font-medium text-primary-deep">
-              <SlidersHorizontal className="size-4" aria-hidden="true" />
-              {filterMessages.ariaLabel}
-            </div>
-            <h2 id="advanced-filters-title" className="font-display text-product-title font-semibold tracking-[-0.03em]">
-              {filterMessages.title}
-            </h2>
-          </div>
-          <Button data-advanced-filters-close type="button" variant="outline" size="icon" aria-label={filterMessages.hide} onClick={() => onOpenChange(false)}>
+      <div className="flex max-h-[min(50rem,94dvh)] flex-col overflow-hidden rounded-[22px] border border-line bg-paper shadow-floating-lg max-sm:rounded-b-none">
+        <header className="flex items-center justify-between gap-6 bg-paper px-5 py-4 sm:px-7 sm:py-5">
+          <h2
+            id="advanced-filters-title"
+            className="font-display text-[27px] font-semibold tracking-[-0.03em]"
+          >
+            {messages.opportunities.workspace.filters}
+          </h2>
+          <Button
+            data-advanced-filters-close
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={filterMessages.hide}
+            onClick={() => onOpenChange(false)}
+          >
             <X className="size-5" aria-hidden="true" />
           </Button>
         </header>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-6 sm:px-7">
+          {(
+            [
+              ["workModels", filterMessages.workModeLabel],
+              ["seniority", filterMessages.seniorityLabel],
+              ["technologies", filterMessages.stackLabel],
+            ] as const
+          ).map(([field, label]) => {
+            const selected = props.state[field];
+            const options = props.options[field];
+            const top = [...options].sort((a, b) => b.count - a.count).slice(0, 3);
+            const values = new Set([...top.map(({ value }) => value), ...selected]);
+            return values.size ? (
+              <fieldset key={field} className="mb-6 min-w-0">
+                <legend className="mb-3 text-base font-semibold">{label}</legend>
+                <div className="flex min-w-0 flex-wrap gap-2">
+                  {Array.from(values, (value) => (
+                    <Button
+                      key={value}
+                      variant="outline"
+                      aria-pressed={selected.includes(value)}
+                      className="rounded-full px-4 aria-pressed:border-primary-deep aria-pressed:bg-primary-soft aria-pressed:text-primary-deep"
+                      onClick={() =>
+                        props.onFieldChange(
+                          field,
+                          selected.includes(value)
+                            ? selected.filter((choice) => value !== choice)
+                            : [...selected, value],
+                        )
+                      }
+                    >
+                      {selected.includes(value) && <Check aria-hidden="true" />}
+                      {options.find((option) => option.value === value)?.label ?? value}
+                    </Button>
+                  ))}
+                </div>
+              </fieldset>
+            ) : null;
+          })}
           <FilterFields
             {...props}
             locale={locale}
@@ -137,10 +177,11 @@ export function OpportunitiesFilters(props: OpportunitiesFiltersProps): React.Re
           />
         </div>
 
-        <footer className="sticky bottom-0 flex flex-col-reverse gap-3 border-t border-line bg-surface-elevated/95 px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between sm:px-7">
+        <footer className="sticky bottom-0 flex flex-wrap items-center justify-between gap-2 border-t border-line bg-paper px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-7">
           <Button
             type="button"
             variant="ghost"
+            className="rounded-full px-2"
             onClick={() => {
               onClearFilters({ announce: false });
               setResetAnnouncement(messages.opportunities.feedback.filtersReset);
@@ -172,10 +213,8 @@ export function OpportunitiesFilters(props: OpportunitiesFiltersProps): React.Re
               ) : null}
             </div>
           ) : (
-            <Button type="button" onClick={() => onOpenChange(false)}>
-              {formatTemplate(resultCount === 1
-                ? filterMessages.showResultOne
-                : filterMessages.showResults, {
+            <Button type="button" className="h-12 flex-1" onClick={() => onOpenChange(false)}>
+              {formatTemplate(resultCount === 1 ? filterMessages.showResultOne : filterMessages.showResults, {
                 count: resultCount.toLocaleString(locale),
               })}
             </Button>

@@ -14,19 +14,19 @@ export function HomeHero(): React.ReactNode {
       className="relative overflow-hidden border-b border-line bg-paper"
       aria-labelledby="home-hero-title"
     >
-      <div className="mx-auto w-full max-w-[90rem] px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-14 xl:px-10">
+      <div className="mx-auto w-full max-w-[83rem] px-5 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
         <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-8 xl:gap-12">
           <div className="lg:col-span-6">
             <p className="mb-5 flex items-center gap-2 text-sm font-medium text-primary-deep">
               <span className="size-2 rounded-full bg-primary" aria-hidden="true" />
               {homeMessages.kicker}
             </p>
-            <h1
+            <h2
               id="home-hero-title"
               className="font-display max-w-[15ch] text-[clamp(2.625rem,13vw,3.25rem)] font-semibold leading-[0.99] tracking-[-0.055em] text-foreground sm:text-hero"
             >
               {homeMessages.title}
-            </h1>
+            </h2>
             <p className="mt-6 max-w-[38rem] text-marketing-body text-muted-foreground sm:mt-7">
               {homeMessages.description}
             </p>

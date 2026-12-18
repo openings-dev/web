@@ -30,8 +30,8 @@ export default function Home(): React.ReactNode {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeSiteIdentityJsonLd(siteIdentity) }}
       />
-      <HomeHero />
       <DeferredHomeOpportunities />
+      <HomeHero />
     </>
   );
 }
