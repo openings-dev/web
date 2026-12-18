@@ -15,9 +15,17 @@ import { useLocationFilters } from "@/app/_components/location-filters/use-locat
 import { useI18n } from "@/components/providers/i18n-provider/use-i18n";
 import { normalizeDirectoryQuery } from "@/lib/opportunities/summary-helpers";
 import { formatTemplate } from "@/lib/utils/format-template";
-import { Button } from "@/components/ui/button";
+import { localizedRegionName } from "@/lib/utils/localized-region-name";
+import { ChevronDown } from "lucide-react";
 import { CommunitiesList } from "./communities-list";
 import type { CommunitiesScreenProps } from "./types";
+
+enum Activity {
+  Active = "active",
+  NoOpenings = "no-openings",
+  Error = "error",
+  All = "all",
+}
 
 export function CommunitiesScreen({
   communities,
@@ -26,26 +34,35 @@ export function CommunitiesScreen({
 }: CommunitiesScreenProps): React.ReactNode {
   const { locale, messages } = useI18n();
   const copy = messages.communities;
-  const [activity, setActivity] = React.useState<"active" | "no-openings" | "error" | "all">("active");
-  const states = React.useMemo(() => new Map(status?.items.map((item) => [item.repository, item.state])), [status]);
-  const stateFor = React.useCallback((repository: string, opportunitiesCount: number) =>
-    states.get(repository) ?? (opportunitiesCount > 0 ? "healthy" : "no-openings"), [states]);
-  const activeCount = communities.filter((item) => stateFor(item.repository, item.opportunitiesCount) === "healthy").length;
-  const noOpeningsCount = communities.filter((item) => stateFor(item.repository, item.opportunitiesCount) === "no-openings").length;
-  const errorCount = communities.filter((item) => stateFor(item.repository, item.opportunitiesCount) === "error").length;
-  const directoryItems = React.useMemo(
-    () => activity === "all" ? communities : communities.filter((item) => {
-      const state = stateFor(item.repository, item.opportunitiesCount);
-      if (activity === "active") return state === "healthy";
-      return state === activity;
-    }),
-    [activity, communities, stateFor],
-  );
+  const [activity, setActivity] = React.useState(Activity.Active);
+  const sources = React.useMemo(() => {
+    const states = new Map(status?.items.map((item) => [item.repository, item.state]));
+    const groups: Record<Activity, typeof communities> = {
+      [Activity.Active]: [],
+      [Activity.NoOpenings]: [],
+      [Activity.Error]: [],
+      [Activity.All]: communities,
+    };
+    for (const community of communities) {
+      const state = states.get(community.repository) ??
+        (community.opportunitiesCount > 0 ? "healthy" : "no-openings");
+      groups[state === "healthy" ? Activity.Active : state].push(community);
+    }
+    return groups;
+  }, [communities, status]);
+  const activityOptions = {
+    [Activity.Active]: copy.filters.activeOnly,
+    [Activity.NoOpenings]: copy.filters.noOpenings,
+    [Activity.Error]: copy.filters.withErrors,
+    [Activity.All]: copy.filters.allSources,
+  };
+  const directoryItems = sources[activity];
   const {
     filters,
     regionOptions,
     countryOptions,
     filteredItems,
+    activeFilters,
     hasActiveFilters: hasGeography,
     handleRegionChange,
     handleCountryChange,
@@ -78,12 +95,18 @@ export function CommunitiesScreen({
       }),
     [filteredItems, locale, query, sort],
   );
-  const resultSummary =
-    visibleCommunities.length === 1
-      ? copy.list.summaryOne
-      : formatTemplate(copy.list.summary, {
-          count: visibleCommunities.length.toLocaleString(locale),
-        });
+  const count = visibleCommunities.length.toLocaleString(locale);
+  const allSummary = visibleCommunities.length === 1
+    ? copy.list.summaryOne
+    : formatTemplate(copy.list.summary, { count });
+  const activeSummary = visibleCommunities.length === 1
+    ? copy.list.summaryActiveOne
+    : formatTemplate(copy.list.summaryActive, { count });
+  const resultSummary = activity === Activity.All
+    ? allSummary
+    : activity === Activity.Active
+      ? activeSummary
+      : formatTemplate(activityOptions[activity], { count });
   const emptyReason = resolveDirectoryEmptyReason({
     sourceUnavailable,
     sourceCount: directoryItems.length,
@@ -95,30 +118,15 @@ export function CommunitiesScreen({
   });
   const handleClearAll = React.useCallback(() => {
     setQuery("");
+    setActivity(Activity.Active);
     handleClear();
   }, [handleClear, setQuery]);
 
   return (
     <DirectoryScreenLayout
-      kicker={copy.header.kicker}
       title={copy.header.title}
       description={copy.header.description}
       discovery={(
-        <div className="space-y-3">
-        <div className="flex flex-wrap gap-2" aria-label={copy.filters.activityLabel}>
-          <Button type="button" size="sm" variant={activity === "active" ? "default" : "outline"} aria-pressed={activity === "active"} onClick={() => setActivity("active")}>
-            {formatTemplate(copy.filters.activeOnly, { count: activeCount.toLocaleString(locale) })}
-          </Button>
-          <Button type="button" size="sm" variant={activity === "no-openings" ? "default" : "outline"} aria-pressed={activity === "no-openings"} onClick={() => setActivity("no-openings")}>
-            {formatTemplate(copy.filters.noOpenings, { count: noOpeningsCount.toLocaleString(locale) })}
-          </Button>
-          <Button type="button" size="sm" variant={activity === "error" ? "default" : "outline"} aria-pressed={activity === "error"} onClick={() => setActivity("error")}>
-            {formatTemplate(copy.filters.withErrors, { count: errorCount.toLocaleString(locale) })}
-          </Button>
-          <Button type="button" size="sm" variant={activity === "all" ? "default" : "outline"} aria-pressed={activity === "all"} onClick={() => setActivity("all")}>
-            {formatTemplate(copy.filters.allSources, { count: communities.length.toLocaleString(locale) })}
-          </Button>
-        </div>
         <DirectoryDiscoveryControls
           query={query}
           sort={sort}
@@ -130,8 +138,31 @@ export function CommunitiesScreen({
           sortRecent={copy.filters.sortRecent}
           sortName={copy.filters.sortName}
           resultSummary={sourceUnavailable ? undefined : resultSummary}
+          activitySelector={sourceUnavailable ? null : (
+            <>
+              <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-primary-deep" />
+              <select
+                aria-label={copy.filters.activityLabel}
+                value={activity}
+                className="absolute inset-0 size-full opacity-0"
+                onChange={(event) => {
+                  const choice = Object.values(Activity).find((value) => value === event.target.value);
+                  if (choice) setActivity(choice);
+                }}
+              >
+                {Object.values(Activity).map((value) => (
+                  <option key={value} value={value} disabled={value === Activity.Error && !status}>
+                    {formatTemplate(activityOptions[value], {
+                      count: sources[value].length.toLocaleString(locale),
+                    })}
+                  </option>
+                ))}
+              </select>
+            </>
+          )}
+          selectedLocation={activeFilters.map(({ value }) => localizedRegionName(value, locale)).join(", ")}
           clearLabel={copy.filters.clear}
-          hasActiveFilters={hasQuery || hasGeography}
+          hasActiveFilters={hasQuery || hasGeography || activity !== Activity.Active}
           onQueryChange={setQuery}
           onSortChange={setSort}
           onClearAll={handleClearAll}
@@ -147,7 +178,6 @@ export function CommunitiesScreen({
             />
           )}
         />
-        </div>
       )}
       list={(
         <CommunitiesList
@@ -155,6 +185,7 @@ export function CommunitiesScreen({
           listMessages={copy.list}
           items={visibleCommunities}
           emptyReason={emptyReason}
+          emptyActivity={activity !== Activity.Active && !directoryItems.length && !sourceUnavailable}
           onClearAll={handleClearAll}
         />
       )}

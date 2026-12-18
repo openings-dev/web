@@ -4,21 +4,19 @@
 
 ## Public discovery
 
-The homepage combines an asymmetric editorial hero, primary search, factual live proof, a representative opportunity, concise mechanism blocks, and immediate paths into results, communities, and publishers. It is not a generic SaaS landing page and must not delay the first useful opportunity behind a long feature parade.
+The homepage starts with the jobs workspace. The editorial introduction and its link back to results follow the list. Keep the GitHub repository, menu and brand visible at every width. The Star on GitHub link opens the project and never changes the visitor’s account.
 
 ## Opportunity workspace
 
-Opportunity discovery prioritizes scan speed. Quick search, location, and stack remain visible. Advanced filters remain in the accessible dialog. Result count, data recency, sorting, and view mode form one compact result bar.
+The search field suggests technologies from the current catalog. Country and technology selectors sit beside it on wide layouts and remain available in the filters dialog on narrow layouts. Keep the work model, seniority and technology shortcuts, country, and live result count easy to reach. Secondary options expand in the same dialog.
 
 The unparameterized workspace is global. Preset links use the same URL contract as the filters. Results load in explicit batches of twenty; the interface never relies on an automatic infinite-scroll trigger. New badges disappear when a job is viewed, saved jobs remain browser-local, and the comparison tray links to the shareable `/compare` route.
 
-List and grid use distinct information compositions. Selecting a result opens the same fullscreen native dialog at every breakpoint, preserving the discovery context behind it. The canonical `/jobs/<id>` page reuses the same Product Sheet information hierarchy for direct visits and sharing.
-
-Job details keep the original listing as the visible primary action. Share, save, and report remain available behind one compact secondary action trigger that opens a safe-area-aware action sheet, avoiding stacked footer controls on small screens.
+At desktop widths a job opens in a pane next to the results. Below 1024px it opens in a modal dialog. The canonical `/jobs/<id>` page reuses the same hierarchy. Keep the original listing prominent. Save, share, data sources and reporting stay available without losing the list. In the two-column grid, the shortcut after the first two rows compares the first two jobs. A manual selection takes priority.
 
 Job, community, and GitHub-author social previews use route-specific 1200×630 Product Sheet cards generated from validated build-time data. They use the canonical wordmark and tokens, omit absent optional fields, and never introduce remote avatars, fake listings, or unsupported claims.
 
-Opportunity cards show company/community, semantic role heading, salary/work model/location, stack/seniority, publisher/date, and source context in that order. Do not duplicate repository metadata.
+Cards lead with the role. Community, employer and author links provide context. Use the localized work model, level, location and stack when available, without repeating the model in the location. The posting date and bookmark remain visible on narrow screens.
 
 ## Shareable profiles
 

@@ -1,3 +1,5 @@
+import { useI18n } from "@/components/providers/i18n-provider/use-i18n";
+import { getFactLabel } from "../../../opportunity-details/facts";
 import { Field } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
 import { LockKeyhole } from "lucide-react";
@@ -71,6 +73,7 @@ export function FilterTaxonomyGroup({
       options.authors.find((option) => option.value === author)?.label ?? author,
   }));
 
+  const { locale: currentLocale } = useI18n();
   return (
     <FilterSection label={labels.section}>
       <div className="grid grid-cols-1 gap-4">
@@ -146,12 +149,12 @@ export function FilterTaxonomyGroup({
         />
         <SelectedChipList
           items={[
-            ...state.workModels.map((value) => ({ key: `work:${value}`, label: value })),
-            ...state.seniority.map((value) => ({ key: `seniority:${value}`, label: value })),
-            ...state.areas.map((value) => ({ key: `area:${value}`, label: value })),
-            ...state.technologies.map((value) => ({ key: `technology:${value}`, label: value })),
-            ...state.employmentTypes.map((value) => ({ key: `employment:${value}`, label: value })),
-            ...state.languages.map((value) => ({ key: `language:${value}`, label: value })),
+            ...state.workModels.map((value) => ({ key: `work:${value}`, label: getFactLabel(value, currentLocale) })),
+            ...state.seniority.map((value) => ({ key: `seniority:${value}`, label: getFactLabel(value, currentLocale) })),
+            ...state.areas.map((value) => ({ key: `area:${value}`, label: getFactLabel(value, currentLocale) })),
+            ...state.technologies.map((value) => ({ key: `technology:${value}`, label: getFactLabel(value, currentLocale) })),
+            ...state.employmentTypes.map((value) => ({ key: `employment:${value}`, label: getFactLabel(value, currentLocale) })),
+            ...state.languages.map((value) => ({ key: `language:${value}`, label: getFactLabel(value, currentLocale) })),
           ]}
           emptyLabel={labels.noTagsSelected}
           removeLabel={labels.removeFilter}

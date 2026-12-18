@@ -1,38 +1,24 @@
-import type { ReactNode } from "react";
-
-interface DirectoryScreenLayoutProps {
-  kicker: string;
-  title: string;
-  description: string;
-  discovery: ReactNode;
-  list: ReactNode;
-}
+import type { DirectoryScreenLayoutProps } from "./types";
 
 export function DirectoryScreenLayout({
-  kicker,
   title,
   description,
   discovery,
   list,
-}: DirectoryScreenLayoutProps): ReactNode {
+}: DirectoryScreenLayoutProps): React.ReactNode {
   return (
-    <section className="mx-auto w-full max-w-[90rem] px-4 pb-16 pt-8 sm:px-6 sm:pt-10 lg:px-8 xl:px-10 xl:pt-12">
-      <header className="max-w-4xl border-b border-line pb-8 sm:pb-10">
-        <p className="text-label font-semibold uppercase tracking-[0.12em] text-primary-deep">
-          {kicker}
-        </p>
-        <h1 className="font-display mt-3 text-balance text-page-title font-semibold tracking-[-0.04em] text-foreground">
+    <section className="mx-auto w-full max-w-[83rem] px-5 pt-6.5 pb-16 sm:px-6 md:pt-11 lg:px-8">
+      <header className="mb-7 md:mb-9">
+        <h1 className="font-display text-[1.9375rem]/[1.22] font-semibold tracking-[-0.036em] md:text-[2.875rem]/[1.15]">
           {title}
         </h1>
-        <p className="mt-4 max-w-2xl text-pretty text-product-body text-muted-foreground sm:text-marketing-body">
+        <p className="mt-3 text-[0.9375rem]/[1.45] text-muted-foreground md:text-lg/[1.45]">
           {description}
         </p>
       </header>
 
-      <div className="mt-6 flex flex-col gap-8 sm:mt-8">
-        {discovery}
-        {list}
-      </div>
+      {discovery}
+      {list}
     </section>
   );
 }

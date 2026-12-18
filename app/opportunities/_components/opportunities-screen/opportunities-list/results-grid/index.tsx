@@ -1,6 +1,8 @@
+import { Fragment } from "react";
+import { ComparisonPanel } from "../../comparison-panel";
 import { resultsGridStyles } from "@/app/opportunities/_components/opportunities-screen/styles";
-import type {
-  OpportunityItem,
+import {
+  type OpportunityItem,
   OpportunityViewMode,
 } from "@/app/opportunities/_components/opportunities-screen/types";
 import { OpportunityCard } from "@/app/opportunities/_components/opportunities-screen/opportunity-card";
@@ -38,27 +40,37 @@ export function ResultsGrid({
   onToggleSaved,
   onToggleComparison,
 }: ResultsGridProps): React.ReactNode {
+  const quickCompareAfter = viewMode === OpportunityViewMode.Grid && !selectedOpportunityId &&
+    !comparisonIds.size && items.length >= 2 ? Math.min(items.length, 4) : null;
+
   return (
     <ul className={resultsGridStyles({ viewMode })}>
-      {items.map((item) => (
-        <li key={item.id} className="min-w-0">
-          <OpportunityCard
-            item={item}
-            viewMode={viewMode}
-            isSelected={selectedOpportunityId === item.id}
-            onSelectOpportunity={onSelectOpportunity}
-            onCommunitySelect={onCommunitySelect}
-            onAuthorSelect={onAuthorSelect}
-            hideCommunityIdentity={hideCommunityIdentity}
-            hideAuthorIdentity={hideAuthorIdentity}
-            savedIds={savedIds}
-            comparisonIds={comparisonIds}
-            previousVisitAt={previousVisitAt}
-            viewedIds={viewedIds}
-            onToggleSaved={onToggleSaved}
-            onToggleComparison={onToggleComparison}
-          />
-        </li>
+      {items.map((item, index) => (
+        <Fragment key={item.id}>
+          <li className="min-w-0">
+            <OpportunityCard
+              item={item}
+              viewMode={viewMode}
+              isSelected={selectedOpportunityId === item.id}
+              onSelectOpportunity={onSelectOpportunity}
+              onCommunitySelect={onCommunitySelect}
+              onAuthorSelect={onAuthorSelect}
+              hideCommunityIdentity={hideCommunityIdentity}
+              hideAuthorIdentity={hideAuthorIdentity}
+              savedIds={savedIds}
+              comparisonIds={comparisonIds}
+              previousVisitAt={previousVisitAt}
+              viewedIds={viewedIds}
+              onToggleSaved={onToggleSaved}
+              onToggleComparison={onToggleComparison}
+            />
+          </li>
+          {index + 1 === quickCompareAfter ? (
+            <li className="col-span-full hidden py-1 lg:block">
+              <ComparisonPanel gridItems={items} />
+            </li>
+          ) : null}
+        </Fragment>
       ))}
     </ul>
   );

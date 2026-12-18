@@ -11,6 +11,8 @@ import { ResultsGrid } from "./results-grid";
 
 export function OpportunitiesList({
   items,
+  savedOnly,
+  newOnly,
   viewMode,
   selectedOpportunityId,
   isLoading,
@@ -81,7 +83,9 @@ export function OpportunitiesList({
           hasActiveFilters={hasActiveFilters}
           noMatchesTitle={listMessages.noMatchesTitle}
           noResultsTitle={listMessages.noResultsTitle}
-          noMatchesDescription={listMessages.noMatchesDescription}
+          noMatchesDescription={savedOnly && savedIds.size === 0
+            ? messages.opportunities.workspace.savedEmpty
+            : newOnly ? messages.opportunities.workspace.newEmpty : listMessages.noMatchesDescription}
           noResultsDescription={listMessages.noResultsDescription}
           clearFiltersLabel={listMessages.clearFilters}
           onClearFilters={onClearFilters}

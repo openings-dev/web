@@ -58,7 +58,7 @@ export function DeferredHomeOpportunities(): React.ReactNode {
       {Screen ? (
         <Screen showHeader={false} />
       ) : (
-        <div className="mx-auto w-full max-w-[90rem] px-4 pb-16 pt-8 sm:px-6 sm:pt-10 lg:px-8 xl:px-10 xl:pt-12">
+        <div className="mx-auto w-full max-w-[83rem] px-5 pb-16 pt-6 sm:px-6 lg:px-8 lg:pt-11">
           <div className="rounded-card border border-line bg-surface p-5 sm:p-6">
             <p className="text-label font-semibold text-primary-deep">
               {messages.opportunities.header.kicker}

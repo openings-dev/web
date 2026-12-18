@@ -1,3 +1,4 @@
+import type { LocaleCode } from "@/lib/constants/locales";
 import * as React from "react";
 import { buildFilterOptions } from "./build-filter-options";
 import { getActiveFiltersCount } from "./active-filters";
@@ -21,7 +22,7 @@ interface UseDerivedOpportunitiesParams {
   forcedAuthor: string | null;
   registry: RepositoryFilterRegistry | null;
   remoteFilteredCount: number | null;
-  locale: string;
+  locale: LocaleCode;
   rangeMessages: { zeroResults: string; rangeOfTotal: string };
   savedIds: ReadonlySet<string>;
   viewedIds: ReadonlySet<string>;
@@ -56,7 +57,9 @@ export function useDerivedOpportunities(params: UseDerivedOpportunitiesParams) {
     [normalizedFilters, params.opportunities, params.previousVisitAt, params.savedIds, params.viewedIds],
   );
   const loadedCount = filteredOpportunities.length;
-  const totalCount = params.remoteFilteredCount ?? loadedCount;
+  const totalCount = normalizedFilters.newOnly && !params.previousVisitAt
+    ? 0
+    : params.remoteFilteredCount ?? loadedCount;
   const totalPages = Math.max(1, Math.ceil(totalCount / normalizedFilters.itemsPerPage));
   const currentPage = Math.min(normalizedFilters.page, totalPages);
   const visibleOpportunities = React.useMemo(() => {
@@ -64,8 +67,8 @@ export function useDerivedOpportunities(params: UseDerivedOpportunitiesParams) {
     return filteredOpportunities.slice(0, end);
   }, [currentPage, filteredOpportunities, normalizedFilters.itemsPerPage]);
   const selectedOpportunity = React.useMemo(
-    () => filteredOpportunities.find((item) => item.id === params.selectedOpportunityId) ?? null,
-    [filteredOpportunities, params.selectedOpportunityId],
+    () => params.opportunities.find((item) => item.id === params.selectedOpportunityId) ?? null,
+    [params.opportunities, params.selectedOpportunityId],
   );
   const rangeLabel = React.useMemo(
     () =>

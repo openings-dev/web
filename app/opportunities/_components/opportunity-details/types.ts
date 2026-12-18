@@ -6,6 +6,12 @@ export enum OpportunityDetailsMode {
   Page = "page",
 }
 
+export enum JobFeedback {
+  Saved = "saved",
+  Copied = "shareCopied",
+  Shared = "shareShared",
+}
+
 export interface OpportunityDetailsProps {
   item: OpportunityItem;
   shareUrl: string;

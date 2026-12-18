@@ -8,6 +8,7 @@ import { headerNavLinkStyles } from "./styles";
 import type { HeaderNavProps } from "./types";
 
 function isActivePath(pathname: string, href: string): boolean {
+  if (href.endsWith("/opportunities") && pathname === href.replace(/opportunities$/, "")) return true;
   if (href === "/") {
     return pathname === href;
   }
@@ -21,7 +22,7 @@ export function HeaderNav({ className, items, ariaLabel }: HeaderNavProps): Reac
   return (
     <nav
       className={cn(
-        "hidden items-center justify-center gap-1 justify-self-center xl:flex",
+        "hidden items-center justify-center gap-2 justify-self-center xl:flex",
         className,
       )}
       aria-label={ariaLabel}

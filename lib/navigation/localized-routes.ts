@@ -32,6 +32,7 @@ export function localizedEquivalentPath(
     ? pathname.slice(currentLocale.length + 1) || "/"
     : pathname;
 
+  if (unprefixedPath === "/opportunities/") return localizedEntryPath("/opportunities", locale);
   if (unprefixedPath === "/" || unprefixedPath === "/opportunities") {
     return localizedEntryPath(unprefixedPath, locale);
   }

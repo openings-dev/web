@@ -99,9 +99,11 @@ export default function RootLayout({
         <ThemeProvider defaultTheme={Theme.System} enableSystem>
           <I18nProvider>
             <TelemetryProvider>
-              <AppShell>{children}</AppShell>
+              <AppShell>
+                {children}
+                <AndroidAppPromotion />
+              </AppShell>
               <AnalyticsConsentBanner />
-              <AndroidAppPromotion />
             </TelemetryProvider>
           </I18nProvider>
           <Toaster position="bottom-right" richColors={false} />

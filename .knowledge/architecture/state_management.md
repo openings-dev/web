@@ -6,9 +6,9 @@
 
 The application uses React state, URL search parameters, versioned browser-local candidate state, and two cross-cutting providers. It has no global store, query cache, authentication state, or persistent application database.
 
-`I18nProvider` owns the active locale and typed translations. `ThemeProvider` owns theme selection and synchronization with browser storage, document classes, and system preference. Opportunity and directory features own their transient filters, pagination, fullscreen detail dialog, and loading state locally.
+`I18nProvider` owns the active locale and typed translations. `ThemeProvider` owns theme selection and synchronization with browser storage, document classes, and system preference. Opportunity and directory features own their transient filters, pagination, desktop detail pane, mobile detail dialog, and loading state locally.
 
-Shareable filters, selected job links, and comparisons live in the URL. Saved jobs, viewed timestamps, the previous visit, and country/work-model/technology/seniority preferences live in the versioned local candidate adapter. They never leave the browser and do not sync across devices. A parameterized URL always takes precedence over stored preferences.
+Shareable filters, selected job links, and comparisons live in the URL. The versioned candidate adapter keeps saved jobs, viewed timestamps, the previous visit and one explicitly followed search in browser storage. An empty followed search means all jobs. Ordinary filtering does not change the subscription. The new jobs link resolves the subscription into the current URL only when no explicit criteria were supplied. Opening a profile and returning keeps the visit boundary stable. Sharing omits local-only switches, saved IDs and viewing history.
 
 ## Ownership order
 

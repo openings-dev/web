@@ -1,4 +1,4 @@
-import type { LucideIcon } from "lucide-react";
+import type { ComponentType, SVGProps } from "react";
 import type { TranslationMessages } from "@/lib/translations/types";
 
 export enum DocsHubGroupId {
@@ -13,7 +13,7 @@ export type DocsHubResourceKey = keyof TranslationMessages["docsHub"]["resources
 export interface DocsHubResourceDefinition {
   key: DocsHubResourceKey;
   href: string;
-  icon: LucideIcon;
+  icon: ComponentType<SVGProps<SVGSVGElement>>;
   external?: boolean;
 }
 

@@ -1,21 +1,19 @@
 "use client";
 
 import * as React from "react";
-import { LockKeyhole, Search, SlidersHorizontal } from "lucide-react";
+import { Globe, LockKeyhole, SlidersHorizontal } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { SearchField } from "./search-field";
+import { useActiveCriteria } from "../controller/use-active-criteria";
 import { Select } from "@/components/ui/select";
 import { SelectContent } from "@/components/ui/select/select-content";
 import { SelectItem } from "@/components/ui/select/select-item";
 import { SelectTrigger } from "@/components/ui/select/select-trigger";
 import { SelectValue } from "@/components/ui/select/select-value";
 import { useI18n } from "@/components/providers/i18n-provider/use-i18n";
-import {
-  getActiveOpportunityFilters,
-  removeActiveOpportunityFilter,
-} from "@/app/opportunities/_components/opportunities-screen/controller/active-filters";
+import { removeActiveOpportunityFilter } from "@/app/opportunities/_components/opportunities-screen/controller/active-filters";
 import { ShareableProfileKind } from "@/app/opportunities/_components/opportunities-screen/types";
 import type {
   ActiveOpportunityFilter,
@@ -24,6 +22,7 @@ import type {
 } from "@/app/opportunities/_components/opportunities-screen/types";
 import { formatTemplate } from "@/lib/utils/format-template";
 import { ActiveFilterList } from "./active-filter-list";
+import { ShareDiscovery } from "../share-discovery";
 import { StackMultiSelect } from "./stack-multi-select";
 import { ADVANCED_FILTERS_DIALOG_ID } from "@/app/opportunities/_components/opportunities-screen/opportunities-filters/constants";
 import { DiscoveryShortcuts } from "./discovery-shortcuts";
@@ -35,10 +34,7 @@ interface QuickSelectProps {
   allLabel?: string;
   options: FilterOption[];
   disabled?: boolean;
-  triggerProps?: Omit<
-    React.ComponentProps<typeof SelectTrigger>,
-    "children" | "className"
-  >;
+  triggerProps?: Omit<React.ComponentProps<typeof SelectTrigger>, "children" | "className">;
   onValueChange: (value: string) => void;
 }
 
@@ -54,7 +50,11 @@ function QuickSelect({
 }: QuickSelectProps): React.ReactNode {
   return (
     <Select value={value} onValueChange={onValueChange} disabled={disabled}>
-      <SelectTrigger {...triggerProps}>
+      <SelectTrigger
+        {...triggerProps}
+        className="h-[54px] gap-2 rounded-[13px] bg-paper px-4 text-[15px] font-medium shadow-none [&>span]:flex-1"
+      >
+        <Globe aria-hidden="true" className="size-4 shrink-0" />
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent>
@@ -90,80 +90,8 @@ export function OpportunitiesQuickFilters({
         { identity: forcedScope.identity },
       )
     : null;
-  const selectedStacks = React.useMemo(
-    () =>
-      filters.technologies,
-    [filters.technologies],
-  );
-  const activeItems = React.useMemo<ActiveOpportunityFilter[]>(() => {
-    const forcedRepository = forcedScope?.kind === ShareableProfileKind.Community
-      ? forcedScope.identity
-      : null;
-    const forcedAuthor = forcedScope?.kind === ShareableProfileKind.Publisher
-      ? forcedScope.identity.replace(/^@/, "")
-      : null;
-
-    return getActiveOpportunityFilters(
-      filters,
-      forcedRepository,
-      forcedAuthor,
-    ).map((item) => {
-      switch (item.kind) {
-        case "search":
-          return item;
-        case "repository":
-          return {
-            ...item,
-            label: options.repositories.find((option) => option.value === item.value)?.label ?? item.label,
-          };
-        case "region":
-          return {
-            ...item,
-            label: options.regions.find((option) => option.value === item.value)?.label ?? item.label,
-          };
-        case "country":
-          return {
-            ...item,
-            label: item.value === "all"
-              ? filterMessages.allCountries
-              : options.countries.find((option) => option.value === item.value)?.label ?? item.label,
-          };
-        case "stack":
-        case "advanced-tag":
-          return {
-            ...item,
-            label: options.tags.find((option) => option.value === item.value)?.label ?? item.label,
-          };
-        case "author":
-          return {
-            ...item,
-            label: options.authors.find((option) => option.value === item.value)?.label ?? `@${item.label}`,
-          };
-        case "sort":
-          return {
-            ...item,
-            label: {
-              relevance: filterMessages.sortRelevance,
-              recent: filterMessages.sortRecent,
-              oldest: filterMessages.sortOldest,
-              updated: filterMessages.sortUpdated,
-            }[item.value] ?? item.label,
-          };
-        case "work-model":
-        case "area":
-        case "technology":
-        case "technology-match":
-        case "seniority":
-        case "employment":
-        case "language":
-        case "freshness":
-        case "saved":
-        case "new":
-          return item;
-      }
-    });
-  }, [filterMessages.allCountries, filterMessages.sortOldest, filterMessages.sortRecent, filterMessages.sortRelevance, filterMessages.sortUpdated, filters, forcedScope, options.authors, options.countries, options.regions, options.repositories, options.tags]);
-
+  const selectedStacks = React.useMemo(() => filters.technologies, [filters.technologies]);
+  const activeItems = useActiveCriteria(filters, options, forcedScope);
   const handleStackChange = React.useCallback(
     (values: string[]) => {
       onFieldChange("technologies", values);
@@ -179,11 +107,7 @@ export function OpportunitiesQuickFilters({
   );
 
   return (
-    <section
-      id="opportunity-results"
-      className="scroll-mt-20 border-y border-line py-4"
-      aria-label={filterMessages.ariaLabel}
-    >
+    <section className="min-w-0" aria-label={filterMessages.ariaLabel}>
       {forcedScopeLabel ? (
         <div className="mb-3 flex min-w-0 items-center">
           <Badge tone="primary" className="max-w-full">
@@ -192,29 +116,18 @@ export function OpportunitiesQuickFilters({
           </Badge>
         </div>
       ) : null}
-      <div className="grid min-w-0 grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-[minmax(18rem,1.6fr)_minmax(10rem,0.8fr)_minmax(10rem,0.8fr)_auto] xl:items-end">
-        <Field
-          label={filterMessages.searchLabel}
-          controlId="opportunity-quick-search"
-          className="col-span-2 xl:col-span-1"
-        >
-          <Input
-            type="search"
-            value={filters.searchText}
-            onChange={(event) => onFieldChange("searchText", event.target.value)}
-            onBlur={(event) => onSearchSubmitted(event.currentTarget.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") onSearchSubmitted(event.currentTarget.value);
-            }}
-            placeholder={filterMessages.searchPlaceholder}
-            leadingVisual={<Search />}
-          />
-        </Field>
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_3.5rem] gap-3 @min-[54rem]:grid-cols-[minmax(0,1fr)_12.875rem_11.875rem_auto] @min-[64rem]:gap-4">
+        <SearchField
+          filters={filters}
+          options={options}
+          onFieldChange={onFieldChange}
+          onSearchSubmitted={onSearchSubmitted}
+        />
 
         <Field
           label={filterMessages.countryLabel}
           controlId="opportunity-quick-country"
-          className="col-span-1 min-w-0 md:col-span-2 xl:col-span-1"
+          className="hidden min-w-0 @min-[54rem]:grid [&>label]:sr-only"
         >
           {(controlProps) => (
             <QuickSelect
@@ -232,7 +145,7 @@ export function OpportunitiesQuickFilters({
         <Field
           label={filterMessages.stackLabel}
           controlId="opportunity-quick-stack"
-          className="col-span-1 min-w-0 md:col-span-2 xl:col-span-1"
+          className="hidden min-w-0 @min-[54rem]:grid [&>label]:sr-only"
         >
           {(controlProps) => (
             <StackMultiSelect
@@ -255,38 +168,43 @@ export function OpportunitiesQuickFilters({
         <Button
           id="opportunity-advanced-filters-trigger"
           type="button"
-          variant="secondary"
-          className="col-span-2 w-full justify-center px-4 md:col-span-2 xl:col-span-1 xl:w-auto xl:min-w-44"
+          variant="outline"
+          className="relative h-[54px] w-full justify-center rounded-[13px] border-control bg-paper px-2 text-[15px] @min-[54rem]:min-w-32 @min-[64rem]:min-w-[158px]"
           aria-expanded={advancedFiltersOpen}
           aria-controls={ADVANCED_FILTERS_DIALOG_ID}
           aria-haspopup="dialog"
           onClick={onOpenAdvancedFilters}
         >
           <SlidersHorizontal aria-hidden="true" />
-          {filterMessages.show}
+          <span className="sr-only @min-[54rem]:not-sr-only">{messages.opportunities.workspace.filters}</span>
           {activeFiltersCount > 0 ? (
-            <Badge tone="primary" size="compact">
+            <Badge tone="primary" size="compact" className="absolute -right-1 -top-1 @min-[54rem]:static">
               {activeFiltersCount}
             </Badge>
           ) : null}
         </Button>
       </div>
 
-      <DiscoveryShortcuts
-        filters={filters}
-        onFieldChange={onFieldChange}
-        curatedLinks={!forcedScope}
-      />
+      {!activeFiltersCount && (
+        <DiscoveryShortcuts filters={filters} onFieldChange={onFieldChange} curatedLinks={!forcedScope} />
+      )}
 
       {activeFiltersCount > 0 ? (
-        <ActiveFilterList
-          items={activeItems}
-          clearAllLabel={filterMessages.reset}
-          removeFilterLabel={filterMessages.removeFilter}
-          onRemove={handleRemoveFilter}
-          onClearAll={onClearFilters}
-          fallbackFocusId="opportunity-advanced-filters-trigger"
-        />
+        <div className="flex flex-wrap items-center gap-x-3">
+          <ActiveFilterList
+            items={activeItems}
+            clearAllLabel={filterMessages.reset}
+            removeFilterLabel={filterMessages.removeFilter}
+            onRemove={handleRemoveFilter}
+            onClearAll={onClearFilters}
+            fallbackFocusId="opportunity-advanced-filters-trigger"
+          />
+          {!filters.savedOnly && !forcedScope && (
+            <div className="mt-4 md:hidden">
+              <ShareDiscovery />
+            </div>
+          )}
+        </div>
       ) : null}
     </section>
   );

@@ -98,6 +98,15 @@ export interface TranslationMessages {
     action: string;
   };
   communities: {
+    regionNames: {
+      "002": string;
+      "003": string;
+      "005": string;
+      "013": string;
+      "142": string;
+      "150": string;
+      "009": string;
+    };
     header: {
       kicker: string;
       title: string;
@@ -130,6 +139,10 @@ export interface TranslationMessages {
       allSources: string;
     };
     list: {
+      emptyActivityTitle: string;
+      emptyActivityDescription: string;
+      summaryActiveOne: string;
+      summaryActive: string;
       summaryOne: string;
       summary: string;
       listLabel: string;
@@ -203,6 +216,7 @@ export interface TranslationMessages {
     };
   };
   profiles: {
+    publications: string;
     communityEyebrow: string;
     publisherEyebrow: string;
     communityDescription: string;
@@ -226,6 +240,25 @@ export interface TranslationMessages {
     workspacePublisherScope: string;
   };
   opportunities: {
+    workspace: {
+      subtitle: string;
+      search: string;
+      shortSearch: string;
+      filters: string;
+      follow: string;
+      following: string;
+      followTitle: string;
+      edit: string;
+      stop: string;
+      update: string;
+      success: string;
+      stopped: string;
+      storageError: string;
+      allJobs: string;
+      showAll: string;
+      savedEmpty: string;
+      newEmpty: string;
+    };
     discovery: {
       shortcutsLabel: string;
       remote: string;
@@ -448,6 +481,7 @@ export interface TranslationMessages {
     };
   };
   statusPage: {
+    viewCommunities: string;
     kicker: string;
     title: string;
     description: string;
@@ -600,6 +634,7 @@ export interface TranslationMessages {
     };
   };
   docsHub: {
+    guideDescription: string;
     eyebrow: string;
     title: string;
     description: string;
@@ -610,6 +645,13 @@ export interface TranslationMessages {
       product: string;
     };
     resources: {
+      guide: DocumentMessages;
+      status: DocumentMessages;
+      github: DocumentMessages;
+      communities: DocumentMessages;
+      publication: DocumentMessages;
+      organization: DocumentMessages;
+      verification: DocumentMessages;
       overview: DocumentMessages;
       apiReference: DocumentMessages;
       communityGuide: DocumentMessages;

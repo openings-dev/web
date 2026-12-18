@@ -80,7 +80,15 @@ export function useSelectedOpportunity(params: {
 
   React.useEffect(() => {
     const selectedId = params.selectedOpportunityId;
-    if (!selectedId || loadedOpportunity) return;
+    if (!selectedId) return;
+    if (loadedOpportunity) {
+      // Keep the open job visible if viewing or unsaving it removes it from this list.
+      let current = true;
+      queueMicrotask(() => {
+        if (current) setDirectResolution({ id: selectedId, item: loadedOpportunity, status: OpportunitySelectionStatus.Ready });
+      });
+      return () => { current = false; };
+    }
 
     let cancelled = false;
 
@@ -119,7 +127,8 @@ export function useSelectedOpportunity(params: {
   }, [belongsToForcedScope, loadedOpportunity, params.selectedOpportunityId]);
 
   const currentDirectResolution =
-    directResolution?.id === params.selectedOpportunityId
+    directResolution?.id === params.selectedOpportunityId &&
+      (!directResolution.item || belongsToForcedScope(directResolution.item))
       ? directResolution
       : null;
   const selectedOpportunity = loadedOpportunity ?? currentDirectResolution?.item ?? null;

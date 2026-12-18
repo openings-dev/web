@@ -1,71 +1,28 @@
-import { Building2, CalendarDays, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import {
-  classifyOpportunityTags,
-  OPPORTUNITY_TAG_BADGE_TONES,
-} from "@/app/opportunities/_components/opportunities-screen/controller/tag-categories";
-import { canonicalTagLabel } from "@/app/opportunities/_components/opportunities-screen/controller/tag-labels";
-import { cn } from "@/lib/utils/tailwind";
+import type { DrawerMetadataProps } from "./types";
 
-interface DrawerMetadataProps {
-  postedAt?: string;
-  updatedAt?: string;
-  country?: string;
-  companyName?: string;
-  tags?: string[];
-  locale: string;
-}
-
-export function DrawerMetadata({
-  postedAt,
-  updatedAt,
-  country,
-  companyName,
-  tags = [],
-  locale,
-}: DrawerMetadataProps): React.ReactNode {
-  const { workModel } = classifyOpportunityTags(tags);
-  const isPrimary = Boolean(country || workModel.length > 0);
+export function DrawerMetadata({ facts }: DrawerMetadataProps): React.ReactNode {
+  const { workModels, seniority, location } = facts;
+  if (!workModels.length && !seniority.length && !location) return null;
 
   return (
-    <div
-      className={cn(
-        "flex flex-wrap gap-x-4 gap-y-2 text-sm",
-        !isPrimary && "border-t border-line pt-5",
-      )}
-    >
-      {workModel.map((tag) => (
-        <Badge
-          key={`${tag.canonicalValue}-${tag.value}`}
-          tone={OPPORTUNITY_TAG_BADGE_TONES[tag.category]}
-          size="compact"
-        >
-          {canonicalTagLabel(tag.canonicalValue, tag.value, locale)}
+    <div className="mt-5 flex flex-wrap items-center gap-2">
+      {workModels.map((model) => (
+        <Badge key={model} tone="positive" className="border-transparent px-3 text-[length:0.8125rem] font-semibold text-mint-foreground">
+          {model}
         </Badge>
       ))}
-      {country ? (
-        <p className="flex items-center gap-2 text-muted-foreground">
-          <MapPin className="size-4" aria-hidden="true" />
-          {country}
-        </p>
-      ) : null}
-      {companyName ? (
-        <p className="flex items-center gap-2 text-muted-foreground">
-          <Building2 className="size-4" aria-hidden="true" />
-          {companyName}
-        </p>
-      ) : null}
-      {postedAt ? (
-        <p className="flex items-center gap-2 text-muted-foreground">
-          <CalendarDays className="size-4" aria-hidden="true" />
-          {postedAt}
-        </p>
-      ) : null}
-      {updatedAt ? (
-        <p className="flex items-center gap-2 text-muted-foreground">
-          <CalendarDays className="size-4" aria-hidden="true" />
-          {updatedAt}
-        </p>
+      {seniority.map((level) => (
+        <Badge key={level} tone="neutral" className="border-transparent px-3 text-[length:0.8125rem] font-semibold text-foreground">
+          {level}
+        </Badge>
+      ))}
+      {location ? (
+        <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
+          <MapPin className="size-4 shrink-0" aria-hidden="true" />
+          {location}
+        </span>
       ) : null}
     </div>
   );

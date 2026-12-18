@@ -2,6 +2,7 @@ import * as React from "react";
 import { resolveOpportunityIds } from "@/lib/opportunities/api";
 import {
   readCandidateState,
+  writeCandidatePreferences,
   updateCandidateState,
 } from "@/lib/opportunities/local-candidate-state";
 import type { OpportunityItem } from "@/lib/opportunities/types";
@@ -22,12 +23,16 @@ function canonicalTimestampRecord(
   return result;
 }
 
+// Preserve the visit boundary when navigating between the list and profiles.
+let visitStarted = false;
+let previousVisit: string | null = null;
+
 export function useLocalDiscovery() {
   const [saved, setSaved] = React.useState<Record<string, string>>({});
   const [viewed, setViewed] = React.useState<Record<string, string>>({});
   const [comparison, setComparison] = React.useState<OpportunityItem[]>([]);
   const [previousVisitAt, setPreviousVisitAt] = React.useState<string | null>(null);
-  const [hasPersistedPreferences, setHasPersistedPreferences] = React.useState(false);
+  const [followedSearch, setFollowedSearch] = React.useState<string | null>(null);
 
   React.useEffect(() => {
     const stored = readCandidateState();
@@ -43,13 +48,12 @@ export function useLocalDiscovery() {
       const canonicalViewed = canonicalTimestampRecord(stored.viewed, viewedIds, canonicalViewedIds);
       setSaved(canonicalSaved);
       setViewed(canonicalViewed);
-      setPreviousVisitAt(stored.lastVisitAt);
-      setHasPersistedPreferences(Boolean(
-        stored.preferences.country ||
-        stored.preferences.workModels?.length ||
-        stored.preferences.technologies?.length ||
-        stored.preferences.seniority?.length,
-      ));
+      if (!visitStarted) {
+        visitStarted = true;
+        previousVisit = stored.lastVisitAt;
+      }
+      setPreviousVisitAt(previousVisit);
+      setFollowedSearch(stored.preferences.followedSearch ?? null);
       updateCandidateState((state) => ({
         ...state,
         saved: canonicalSaved,
@@ -96,7 +100,15 @@ export function useLocalDiscovery() {
     comparisonIds: React.useMemo(() => new Set(comparison.map(({ id }) => id)), [comparison]),
     comparisonItems: comparison,
     previousVisitAt,
-    hasPersistedPreferences,
+    hasPersistedPreferences: followedSearch !== null,
+    followedSearch,
+    followSearch: (query: string | null) => {
+      const preferences = readCandidateState().preferences;
+      writeCandidatePreferences({ ...preferences, followedSearch: query ?? undefined });
+      if ((readCandidateState().preferences.followedSearch ?? null) !== query) return false;
+      setFollowedSearch(query);
+      return true;
+    },
     toggleSaved,
     markViewed,
     toggleComparison,

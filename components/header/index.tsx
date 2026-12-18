@@ -1,7 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { ExternalLink, Star } from "lucide-react";
+import { Activity, AtSign, Bell, Bookmark, BookOpen, BriefcaseBusiness, Users } from "lucide-react";
+import Link from "next/link";
+import { GithubIcon } from "@/components/icons/github";
 import { usePathname, useRouter } from "next/navigation";
 import { useI18n } from "@/components/providers/i18n-provider/use-i18n";
 import { Button } from "@/components/ui/button";
@@ -16,9 +18,7 @@ import { cn } from "@/lib/utils/tailwind";
 import { BrandLogo } from "./brand-logo";
 import { HeaderNav } from "./header-nav";
 import { LanguageSwitcher } from "./language-switcher";
-import {
-  headerStyles,
-} from "./styles";
+import { headerStyles } from "./styles";
 import { ThemeToggle } from "./theme-toggle";
 import { MobileNavigation } from "./mobile-navigation";
 import type { MobileNavigationGroup } from "./mobile-navigation/types";
@@ -39,19 +39,24 @@ export function Header({
   const activeLocale = locale ?? routeLocale ?? currentLocale;
   const localizedHomePath = localizedEntryPath("/", activeLocale);
   const availableLocales = locales?.length ? locales : AVAILABLE_LOCALES;
+  const jobs = localizedEntryPath("/opportunities", activeLocale);
+  const personalItems = [
+    { label: messages.opportunities.discovery.saved, href: jobs + "?saved=true", Icon: Bookmark },
+    { label: messages.opportunities.newForYou.title, href: jobs + "?new=true&follow=true", Icon: Bell },
+  ];
   const primaryNavItems = [
-    { label: messages.header.nav.discover, href: localizedHomePath },
-    { label: messages.header.nav.communities, href: PUBLIC_ROUTES.communities },
-    { label: messages.header.nav.authors, href: PUBLIC_ROUTES.authors },
-    { label: messages.header.nav.docs, href: PUBLIC_ROUTES.docs },
-    { label: messages.header.nav.status, href: PUBLIC_ROUTES.status },
+    { label: messages.header.nav.discover, href: jobs, Icon: BriefcaseBusiness },
+    { label: messages.header.nav.communities, href: PUBLIC_ROUTES.communities, Icon: Users },
+    { label: messages.header.nav.authors, href: PUBLIC_ROUTES.authors, Icon: AtSign },
+    { label: messages.header.nav.docs, href: PUBLIC_ROUTES.docs, Icon: BookOpen },
+    { label: messages.header.nav.status, href: PUBLIC_ROUTES.status, Icon: Activity },
   ];
   const mobileNavigation = messages.header.mobileNavigation;
   const mobileGroups: MobileNavigationGroup[] = [
     {
       id: "primary",
       label: mobileNavigation.groups.primary,
-      items: primaryNavItems,
+      items: [primaryNavItems[0], ...personalItems, ...primaryNavItems.slice(1)],
     },
     {
       id: "resources",
@@ -118,17 +123,28 @@ export function Header({
 
   return (
     <header className={cn(headerStyles({ position }), className)}>
-      <div className="mx-auto grid h-18 w-full max-w-[90rem] grid-cols-[auto_1fr_auto] items-center gap-3 px-4 sm:px-6 lg:px-8 xl:px-10">
+      <div className="mx-auto grid h-18 w-full max-w-[83rem] grid-cols-[minmax(0,1fr)_auto] items-center gap-1 px-3 min-[375px]:px-5 sm:px-6 lg:px-8 xl:h-[82px] xl:grid-cols-[auto_1fr_auto] xl:gap-3">
         <BrandLogo
+          className="w-fit max-w-full p-0 [&>svg]:max-w-full [&>svg]:h-[25px] sm:[&>svg]:h-8"
           href={logoHref === "/" ? localizedHomePath : logoHref}
           brandName={messages.header.brandName}
         />
-        <HeaderNav
-          items={primaryNavItems}
-          ariaLabel={messages.header.primaryNavigationAriaLabel}
-        />
+        <HeaderNav items={primaryNavItems} ariaLabel={messages.header.primaryNavigationAriaLabel} />
         <div className="flex min-w-0 items-center justify-end gap-1 sm:gap-2">
-          <ThemeToggle className="hidden md:flex" />
+          {personalItems.map(({ href, label, Icon }) => (
+            <Button
+              key={href}
+              asChild
+              size="icon"
+              variant="ghost"
+              className="hidden text-primary-deep xl:flex"
+            >
+              <Link href={href} title={label} aria-label={label}>
+                <Icon aria-hidden="true" className="size-5" />
+              </Link>
+            </Button>
+          ))}
+          <ThemeToggle className="hidden xl:flex" />
           <LanguageSwitcher
             className="hidden xl:block"
             locale={activeLocale}
@@ -142,17 +158,16 @@ export function Header({
             asChild
             variant="default"
             size="sm"
-            className="hidden xl:inline-flex"
+            className="h-11 gap-1.5 rounded-full border-transparent bg-night px-2.5 text-xs font-semibold text-night-foreground hover:bg-night/90 min-[375px]:px-4 min-[375px]:text-sm dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/90"
           >
             <a
               href={EXTERNAL_ROUTES.githubRepository}
               target="_blank"
               rel="noreferrer"
-              aria-label={mobileNavigation.githubStar.ariaLabel}
+              title={mobileNavigation.githubStar.ariaLabel}
             >
-              <Star className="size-4" aria-hidden="true" />
+              <GithubIcon className="size-4" aria-hidden="true" />
               <span>{mobileNavigation.githubStar.action}</span>
-              <ExternalLink className="size-3.5" aria-hidden="true" />
             </a>
           </Button>
           <MobileNavigation
@@ -167,7 +182,7 @@ export function Header({
           >
             {(portalContainer) => (
               <>
-                <ThemeToggle className="md:hidden" />
+                <ThemeToggle />
                 <LanguageSwitcher
                   className="min-w-0 flex-1"
                   portalContainer={portalContainer}

@@ -1,3 +1,6 @@
+import type { LocaleCode } from "@/lib/constants/locales";
+import { localizedRegionName } from "@/lib/utils/localized-region-name";
+import { getFactLabel } from "../../opportunity-details/facts";
 import { countBy, sortOptions } from "./filter-option-helpers";
 import { groupTagOptionsByCategory } from "./tag-categories";
 import { condenseTagOptions } from "./tag-normalization";
@@ -14,8 +17,12 @@ function nonZeroOptions<T extends { count: number }>(options: T[]) {
 export function buildFilterOptions(
   openOpportunities: OpportunityItem[],
   facets: OpportunityFilterFacets | null,
-  locale: string,
+  locale: LocaleCode,
 ) {
+  const factOptions = (counts: Record<string, number>) => nonZeroOptions(sortOptions(counts))
+    .map((option) => ({ ...option, label: getFactLabel(option.value, locale) }));
+  const locationOptions = (counts: Record<string, number>) => nonZeroOptions(sortOptions(counts))
+    .map((option) => ({ ...option, label: localizedRegionName(option.value, locale) }));
   const repositoryCounts = facets?.repositories ??
     countBy(openOpportunities, (item) => item.repository);
   const regionCounts = facets?.jobRegions ??
@@ -36,16 +43,16 @@ export function buildFilterOptions(
 
   return {
     repositories: nonZeroOptions(sortOptions(repositoryCounts)),
-    regions: nonZeroOptions(sortOptions(regionCounts)),
-    countries: nonZeroOptions(sortOptions(countryCounts)),
+    regions: locationOptions(regionCounts),
+    countries: locationOptions(countryCounts),
     tags: tagOptions,
     tagCategories: groupTagOptionsByCategory(tagOptions),
     authors: nonZeroOptions(sortOptions(authorCounts, authorLabels)),
-    workModels: nonZeroOptions(sortOptions(facets?.workModels ?? {})),
-    areas: nonZeroOptions(sortOptions(facets?.areas ?? {})),
-    technologies: nonZeroOptions(sortOptions(facets?.technologies ?? {})),
-    seniority: nonZeroOptions(sortOptions(facets?.seniority ?? {})),
-    employmentTypes: nonZeroOptions(sortOptions(facets?.employmentTypes ?? {})),
-    languages: nonZeroOptions(sortOptions(facets?.languages ?? {})),
+    workModels: factOptions(facets?.workModels ?? {}),
+    areas: factOptions(facets?.areas ?? {}),
+    technologies: factOptions(facets?.technologies ?? {}),
+    seniority: factOptions(facets?.seniority ?? {}),
+    employmentTypes: factOptions(facets?.employmentTypes ?? {}),
+    languages: factOptions(facets?.languages ?? {}),
   } satisfies OpportunityFilterOptions;
 }

@@ -29,7 +29,7 @@ export function DirectoryListShell<TItem>({
   return (
     <section aria-label={listLabel}>
       {items.length > 0 ? (
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid gap-3.5 md:grid-cols-2 md:gap-6 lg:grid-cols-3 xl:gap-x-8 xl:gap-y-7">
           {items.map((item) => (
             <li key={getKey(item)}>{renderItem(item)}</li>
           ))}

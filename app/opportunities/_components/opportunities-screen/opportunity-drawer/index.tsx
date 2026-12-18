@@ -11,10 +11,10 @@ import {
   OpportunitySelectionStatus,
   type OpportunityDrawerProps,
 } from "@/app/opportunities/_components/opportunities-screen/types";
-import { buildOpportunityPath } from "@/lib/opportunities/routing";
+import { buildCommunityPath, buildOpportunityPath, buildUserPath } from "@/lib/opportunities/routing";
 import { resolvePublicSiteUrl } from "@/lib/metadata/site-metadata";
 import { formatTemplate } from "@/lib/utils/format-template";
-import { getOpportunityDetailsElementIds } from "@/app/opportunities/_components/opportunities-screen/opportunity-card/trigger-contract";
+import { getOpportunityDetailsElementIds, restoreOpportunityTriggerFocus } from "@/app/opportunities/_components/opportunities-screen/opportunity-card/trigger-contract";
 import { DetailsDialog } from "./details-dialog";
 
 export function OpportunityDrawer({
@@ -47,22 +47,29 @@ export function OpportunityDrawer({
 
   if (!open) return null;
 
+  const closeDetails = () => {
+    onClose();
+    if (!specimenMode) restoreOpportunityTriggerFocus(itemId);
+  };
+
   return (
     <DetailsDialog
-      open={open}
+      key={itemId}
+      specimenMode={specimenMode}
       dialogId={dialogId}
       dialogLabel={dialogLabel}
-      returnFocusOpportunityId={itemId}
-      onClose={onClose}
+      onClose={closeDetails}
     >
       {item ? (
         <OpportunityDetails
+          communityHref={specimenMode ? undefined : buildCommunityPath(item.repository)}
+          authorHref={specimenMode ? undefined : buildUserPath(item.author.handle)}
           item={item}
           mode={OpportunityDetailsMode.Dialog}
           shareUrl={resolvePublicSiteUrl(buildOpportunityPath(item.id))}
           hideCommunityIdentity={hideCommunityIdentity}
           hideAuthorIdentity={hideAuthorIdentity}
-          onClose={onClose}
+          onClose={closeDetails}
           onCommunitySelect={onCommunitySelect}
           onAuthorSelect={onAuthorSelect}
           specimenMode={specimenMode}
@@ -70,7 +77,7 @@ export function OpportunityDrawer({
           onToggleSaved={onToggleSaved}
         />
       ) : (
-        <div className="flex h-full min-h-0 flex-col bg-surface-elevated">
+        <div className="flex h-full min-h-0 flex-col bg-paper">
           <header className="flex min-h-16 items-center border-b border-line px-4 sm:min-h-[4.5rem] sm:px-6 lg:px-8">
             <Wordmark size={WordmarkSize.Compact} className="h-7" />
             <Button
@@ -79,7 +86,7 @@ export function OpportunityDrawer({
               size="icon"
               className="ml-auto"
               data-detail-close=""
-              onClick={onClose}
+              onClick={closeDetails}
               aria-label={copy.closeDetails}
             >
               <X className="size-5" aria-hidden="true" />
@@ -101,7 +108,7 @@ export function OpportunityDrawer({
               {dialogLabel}
             </p>
             {selectionStatus !== OpportunitySelectionStatus.Loading ? (
-              <Button type="button" variant="outline" onClick={onClose}>
+              <Button type="button" variant="outline" onClick={closeDetails}>
                 {copy.closeDetails}
               </Button>
             ) : null}
